@@ -1,5 +1,3 @@
-import fetch from "node-fetch";
-
 // eslint-disable-next-line no-async-promise-executor
 let version = await new Promise(async (resolve) => {
 	console.log("The latest 5 Versions are:");
