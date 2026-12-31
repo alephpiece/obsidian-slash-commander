@@ -115,4 +115,19 @@ describe("MenuSuggestionModal", () => {
         expect(plugin.app.keymap.popScope).toHaveBeenCalledOnce();
         expect(input.inputEl.isConnected).toBe(false);
     });
+
+    it("fills a suggestion before returning, so empty items are never painted", () => {
+        const { modal } = createModal([]);
+        const el = document.createElement("div");
+
+        modal.renderSuggestion(
+            {
+                item: createCommand({ action: undefined, isGroup: true, name: "Group" }),
+                match: null,
+            } as any,
+            el
+        );
+
+        expect(el.textContent).toBe("Group");
+    });
 });
