@@ -42,7 +42,7 @@ export default class BindingEditorModal extends Modal {
     private existingCommand: SlashCommand | undefined = undefined;
 
     private resolve: ((value: SlashCommand | null) => void) | null = null;
-    private reject: ((reason?: any) => void) | null = null;
+    private reject: ((reason?: unknown) => void) | null = null;
 
     constructor(plugin: SlashCommanderPlugin, existingCommand?: SlashCommand) {
         super(plugin.app);
@@ -215,16 +215,15 @@ export default class BindingEditorModal extends Modal {
     private createIdField(container: HTMLElement) {
         const wrapper = container.createDiv({ cls: "cmdr-setting-item" });
         const titleContainer = wrapper.createDiv({ cls: "cmdr-setting-item-header" });
-        const titleWithIcon = titleContainer.createDiv({ cls: "setting-item-name" });
-        titleWithIcon.style.display = "flex";
-        titleWithIcon.style.alignItems = "center";
+        const titleWithIcon = titleContainer.createDiv({
+            cls: "setting-item-name cmdr-setting-title-with-icon",
+        });
         titleWithIcon.createDiv({ cls: "cmdr-setting-item-name", text: "ID" });
 
         const infoIcon = titleWithIcon.createDiv({ cls: "cmdr-icon" });
         setIcon(infoIcon, "lucide-info");
         infoIcon.setAttribute("aria-label", t("modals.bind.id.help"));
         infoIcon.addClass("has-tooltip");
-        infoIcon.style.paddingLeft = "4px";
 
         const input = wrapper.createEl("input", {
             type: "text",
@@ -264,13 +263,10 @@ export default class BindingEditorModal extends Modal {
             text: t("modals.bind.command.field"),
         });
 
-        // Add optional tip text (initially may be hidden)
+        // Add optional tip text (shown or hidden by updateCommandFieldTip)
         titleWithTip.createDiv({
             cls: "cmdr-setting-item-tip",
             text: t("modals.bind.command.tip_optional"),
-            attr: {
-                style: this.isGroup ? "display: inline;" : "display: none;",
-            },
         });
 
         const suggestWrapper = wrapper.createDiv({ cls: "cmdr-suggest-wrapper" });
@@ -286,26 +282,26 @@ export default class BindingEditorModal extends Modal {
         }
 
         const suggestContainer = suggestWrapper.createDiv({ cls: "cmdr-suggest-container" });
-        suggestContainer.style.display = "none";
+        suggestContainer.hide();
 
         // Update suggestions when input changes
         input.addEventListener("input", (e) => {
             this.action = (e.target as HTMLInputElement).value;
             this.updateCommandSuggestions(suggestContainer);
-            suggestContainer.style.display = "block";
+            suggestContainer.show();
             this.clearError("command", wrapper);
         });
 
         // Show suggestions when input gets focus
         input.addEventListener("focus", () => {
             this.updateCommandSuggestions(suggestContainer);
-            suggestContainer.style.display = "block";
+            suggestContainer.show();
         });
 
         // Close suggestions when clicking outside
-        document.addEventListener("click", (e) => {
+        this.containerEl.addEventListener("click", (e) => {
             if (!suggestWrapper.contains(e.target as Node)) {
-                suggestContainer.style.display = "none";
+                suggestContainer.hide();
             }
         });
 
@@ -351,7 +347,7 @@ export default class BindingEditorModal extends Modal {
                 this.action = command.id;
                 (container.parentElement?.querySelector("input") as HTMLInputElement).value =
                     command.id;
-                container.style.display = "none";
+                container.hide();
 
                 // If command has an icon, auto-select it
                 if (command.icon) {
@@ -409,32 +405,28 @@ export default class BindingEditorModal extends Modal {
         }
 
         const suggestContainer = suggestWrapper.createDiv({ cls: "cmdr-suggest-container" });
-        suggestContainer.style.display = "none";
+        suggestContainer.hide();
 
         // Update suggestions when input changes
         input.addEventListener("input", (e) => {
             this.iconSearchValue = (e.target as HTMLInputElement).value;
             this.updateIconSuggestions(suggestContainer);
 
-            if (this.iconSearchValue) {
-                suggestContainer.style.display = "block";
-            } else {
-                // Show all suggestions even if there's no search text
-                suggestContainer.style.display = "block";
-            }
+            // Show all suggestions even if there's no search text
+            suggestContainer.show();
             this.clearError("icon", wrapper);
         });
 
         // Show suggestions when input gets focus
         input.addEventListener("focus", () => {
             this.updateIconSuggestions(suggestContainer);
-            suggestContainer.style.display = "block";
+            suggestContainer.show();
         });
 
         // Close suggestions when clicking outside
-        document.addEventListener("click", (e) => {
+        this.containerEl.addEventListener("click", (e) => {
             if (!suggestWrapper.contains(e.target as Node)) {
-                suggestContainer.style.display = "none";
+                suggestContainer.hide();
             }
         });
 
@@ -479,7 +471,7 @@ export default class BindingEditorModal extends Modal {
             item.addEventListener("click", () => {
                 this.selectedIcon = icon;
                 (container.parentElement?.querySelector("input") as HTMLInputElement).value = icon;
-                container.style.display = "none";
+                container.hide();
 
                 // Update icon preview
                 const iconPreview = this.contentEl.querySelector(
@@ -521,7 +513,7 @@ export default class BindingEditorModal extends Modal {
         }
 
         select.addEventListener("change", () => {
-            this.triggerMode = select.value as TriggerMode;
+            this.triggerMode = select.value;
 
             // Update trigger mode icon
             const { triggerModeIcon } = getTriggerModeInfo(this.triggerMode);
@@ -558,7 +550,7 @@ export default class BindingEditorModal extends Modal {
         }
 
         select.addEventListener("change", () => {
-            this.deviceMode = select.value as DeviceMode;
+            this.deviceMode = select.value;
 
             // Update device mode icon
             const { deviceModeIcon } = getDeviceModeInfo(this.deviceMode);
@@ -582,7 +574,6 @@ export default class BindingEditorModal extends Modal {
         setIcon(infoIcon, "lucide-info");
         infoIcon.setAttribute("aria-label", t("modals.bind.path_visibility.detail"));
         infoIcon.addClass("has-tooltip");
-        infoIcon.style.paddingLeft = "4px";
 
         wrapper.createDiv({
             cls: "cmdr-path-visibility-label",
@@ -663,8 +654,8 @@ export default class BindingEditorModal extends Modal {
     private clearAllErrors() {
         this.errors = {};
         this.contentEl.querySelectorAll(".cmdr-setting-error").forEach((el) => {
-            (el as HTMLElement).textContent = "";
-            (el as HTMLElement).removeClass("active");
+            el.textContent = "";
+            el.removeClass("active");
         });
     }
 
@@ -753,7 +744,7 @@ export default class BindingEditorModal extends Modal {
         // Find the tip element
         const tipEl = this.contentEl.querySelector(".cmdr-setting-item-tip") as HTMLElement;
         if (tipEl) {
-            tipEl.style.display = this.isGroup ? "inline" : "none";
+            tipEl.toggle(this.isGroup);
         }
     }
 }

@@ -1,6 +1,5 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import React from "react";
 
 import { useSettingStore } from "@/data/stores/useSettingStore";
 import { useSettings } from "@/data/stores/useSettingStore";
@@ -50,11 +49,37 @@ export function CommandViewerItem({
         "--indentation-width": `${indentationWidth}px`,
     };
 
+    const handleRemove = async (): Promise<void> => {
+        if (onRemove) {
+            if (settings.confirmDeletion) {
+                await new ConfirmDeleteModal(plugin, command, onRemove).didChooseRemove();
+            } else {
+                onRemove();
+            }
+        }
+    };
+
+    const handleAddChild = async (): Promise<void> => {
+        // Only allow adding children to top-level commands
+        if (!isRootCommand(command)) return;
+
+        if (plugin) {
+            const newCommand = await new BindingEditorModal(plugin).awaitSelection();
+            if (newCommand) {
+                // Set the parentId to indicate this command belongs to the parent
+                newCommand.parentId = command.id;
+
+                // Add command to store with parentId already set
+                await addCommand(newCommand);
+            }
+        }
+    };
+
     return (
         <div
             ref={setNodeRef}
             className={`cmdr-command-wrapper cmdr-sortable-item ${clone ? "cmdr-clone" : ""}`}
-            style={style as React.CSSProperties}
+            style={style}
             data-id={id}
         >
             <ObsidianIcon
@@ -66,57 +91,35 @@ export function CommandViewerItem({
             <CommandComponent
                 pair={command}
                 plugin={plugin}
-                handleRemove={async (): Promise<void> => {
-                    if (onRemove) {
-                        if (settings.confirmDeletion) {
-                            await new ConfirmDeleteModal(
-                                plugin,
-                                command,
-                                onRemove
-                            ).didChooseRemove();
-                        } else {
-                            onRemove();
-                        }
-                    }
+                handleRemove={(): void => {
+                    void handleRemove();
                 }}
-                handleNewIcon={async (): Promise<void> => {
+                handleNewIcon={(): void => {
                     new ChooseIconModal(plugin, command, () => {
-                        updateCommand(command.id, { icon: command.icon });
+                        void updateCommand(command.id, { icon: command.icon });
                     }).open();
                 }}
-                handleRename={async (name): Promise<void> => {
-                    await updateCommand(command.id, { name });
+                handleRename={(name): void => {
+                    void updateCommand(command.id, { name });
                 }}
-                handleDeviceModeChange={async (mode?: string): Promise<void> => {
+                handleDeviceModeChange={(mode?: string): void => {
                     const modes = ["any", "desktop", "mobile", plugin.app.appId];
                     const nextIndex = (modes.indexOf(command.mode ?? "any") + 1) % modes.length;
                     const newMode = mode || modes[nextIndex];
-                    await updateCommand(command.id, { mode: newMode });
+                    void updateCommand(command.id, { mode: newMode });
                 }}
-                handleTriggerModeChange={async (mode?: string): Promise<void> => {
+                handleTriggerModeChange={(mode?: string): void => {
                     const modes = ["anywhere", "newline", "inline"];
                     const nextIndex =
                         (modes.indexOf(command.triggerMode ?? "anywhere") + 1) % modes.length;
                     const newMode = mode || modes[nextIndex];
-                    await updateCommand(command.id, { triggerMode: newMode });
+                    void updateCommand(command.id, { triggerMode: newMode });
                 }}
                 handleUpdateCommand={async (updates): Promise<void> => {
                     await updateCommand(command.id, updates);
                 }}
-                handleAddChild={async (): Promise<void> => {
-                    // Only allow adding children to top-level commands
-                    if (!isRootCommand(command)) return;
-
-                    if (plugin) {
-                        const newCommand = await new BindingEditorModal(plugin).awaitSelection();
-                        if (newCommand) {
-                            // Set the parentId to indicate this command belongs to the parent
-                            newCommand.parentId = command.id;
-
-                            // Add command to store with parentId already set
-                            await addCommand(newCommand);
-                        }
-                    }
+                handleAddChild={(): void => {
+                    void handleAddChild();
                 }}
                 isCollapsed={collapsed}
                 handleCollapse={onCollapse}

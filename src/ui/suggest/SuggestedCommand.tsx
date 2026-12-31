@@ -51,12 +51,12 @@ export default function SuggestedCommand({
                     {settings.showSourcesForDuplicates &&
                         !isCommandNameUniqueInItems(scmd, renderedItems) && (
                             <span className="cmdr-suggest-item-source">
-                                {` ${getCommandSourceName(plugin, cmd!)}`}
+                                {` ${getCommandSourceName(plugin, cmd)}`}
                             </span>
                         )}
                 </div>
                 {settings.showDescriptions && (
-                    <div className="cmdr-suggest-item-description">{cmd!.name}</div>
+                    <div className="cmdr-suggest-item-description">{cmd.name}</div>
                 )}
             </div>
         </div>

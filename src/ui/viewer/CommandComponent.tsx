@@ -54,6 +54,22 @@ export function CommandComponent({
     const { deviceModeIcon, deviceModeName } = getDeviceModeInfo(pair.mode);
     const { triggerModeIcon, triggerModeName } = getTriggerModeInfo(pair.triggerMode);
 
+    const handleEdit = async (): Promise<void> => {
+        if (plugin) {
+            const updatedCommand = await new BindingEditorModal(plugin, pair).awaitSelection();
+            if (updatedCommand) {
+                await handleUpdateCommand({
+                    name: updatedCommand.name,
+                    icon: updatedCommand.icon,
+                    mode: updatedCommand.mode,
+                    triggerMode: updatedCommand.triggerMode,
+                    visibility: updatedCommand.visibility,
+                    action: updatedCommand.action,
+                });
+            }
+        }
+    };
+
     return (
         <div className="cmdr-setting-item">
             {isUnavailable ? (
@@ -153,23 +169,8 @@ export function CommandComponent({
                 <ObsidianIcon
                     icon="pencil"
                     className="cmdr-command-control-icon clickable-icon"
-                    onClick={async (): Promise<void> => {
-                        if (plugin) {
-                            const updatedCommand = await new BindingEditorModal(
-                                plugin,
-                                pair
-                            ).awaitSelection();
-                            if (updatedCommand) {
-                                await handleUpdateCommand({
-                                    name: updatedCommand.name,
-                                    icon: updatedCommand.icon,
-                                    mode: updatedCommand.mode,
-                                    triggerMode: updatedCommand.triggerMode,
-                                    visibility: updatedCommand.visibility,
-                                    action: updatedCommand.action,
-                                });
-                            }
-                        }
+                    onClick={(): void => {
+                        void handleEdit();
                     }}
                     aria-label={t("bindings.edit")}
                 />
