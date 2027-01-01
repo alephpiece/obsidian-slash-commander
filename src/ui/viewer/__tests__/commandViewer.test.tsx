@@ -27,12 +27,29 @@ function setup() {
     return { plugin, saveData };
 }
 
-describe("Command confirmation", () => {
+describe("Command viewer", () => {
     afterEach(() => {
         vi.restoreAllMocks();
         iconCalls.length = 0;
         noticeMessages.length = 0;
         useSettingStore.setState(useSettingStore.getInitialState());
+    });
+
+    it("keeps an inline rename as a draft until Enter confirms the finished text", () => {
+        const { plugin, saveData } = setup();
+        render(<CommandViewer plugin={plugin} />);
+
+        fireEvent.click(screen.getByText("Group"));
+        const input = screen.getByRole("textbox");
+        fireEvent.input(input, { target: { value: "新分组" } });
+        fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+        expect(input).toHaveValue("新分组");
+        expect(saveData).not.toHaveBeenCalled();
+
+        fireEvent.keyDown(input, { key: "Enter" });
+        expect(screen.getByText("新分组")).toHaveFocus();
+        expect(saveData).toHaveBeenCalledOnce();
+        expect(saveData.mock.calls[0][0]).toMatchObject({ bindings: [{ name: "新分组" }] });
     });
 
     it("cleans up on cancel and saves a removal and its preference together", async () => {

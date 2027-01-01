@@ -20,7 +20,7 @@
         "bindings.path_visibility.active": "此命令有路径可见性规则",
         "bindings.no_command.add_now": "现在要添加一个命令吗？",
         "bindings.no_command.detail": "目前没有任何可用命令！",
-        "bindings.rename.click": "单击以重命名",
+        "bindings.rename": "重命名“{{name}}”",
         "bindings.restore_default": "恢复默认",
         "bindings.source": "来自 {{plugin_name}}",
         "bindings.title": "绑定",

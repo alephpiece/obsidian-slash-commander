@@ -20,7 +20,7 @@
         "bindings.path_visibility.active": "このコマンドにはパス表示条件があります",
         "bindings.no_command.add_now": "今すぐ追加しますか？",
         "bindings.no_command.detail": "コマンドがありません！",
-        "bindings.rename.click": "クリックで名前を変更",
+        "bindings.rename": "「{{name}}」の名前を変更",
         "bindings.restore_default": "デフォルトに戻す",
         "bindings.source": "{{plugin_name}} から",
         "bindings.title": "バインディング",

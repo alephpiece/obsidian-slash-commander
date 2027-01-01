@@ -20,7 +20,7 @@
         "bindings.path_visibility.active": "Для этой команды настроены правила видимости по пути",
         "bindings.no_command.add_now": "Хотите добавить команду сейчас?",
         "bindings.no_command.detail": "Здесь нет команд!",
-        "bindings.rename.click": "Нажмите для переименования",
+        "bindings.rename": "Переименовать «{{name}}»",
         "bindings.restore_default": "Восстановить по умолчанию",
         "bindings.source": "Из {{plugin_name}}",
         "bindings.title": "Привязки",

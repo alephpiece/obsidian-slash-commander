@@ -92,10 +92,8 @@ export function CommandComponent({
             <div className="cmdr-item-info">
                 <div className="cmdr-item-name">
                     <ChangeableText
-                        ariaLabel={t("bindings.rename.click")}
-                        handleChange={(e): void => {
-                            handleRename(e.currentTarget.value);
-                        }}
+                        ariaLabel={t("bindings.rename", { name: pair.name })}
+                        handleChange={handleRename}
                         value={pair.name}
                     />
                 </div>
