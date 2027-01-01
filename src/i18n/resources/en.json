@@ -20,6 +20,7 @@
         "bindings.path_visibility.active": "This command has path visibility rules",
         "bindings.no_command.add_now": "Would you like to add one now?",
         "bindings.no_command.detail": "No commands here!",
+        "bindings.move": "Move “{{name}}”",
         "bindings.rename": "Rename “{{name}}”",
         "bindings.restore_default": "Restore default",
         "bindings.source": "From {{plugin_name}}",

@@ -14,7 +14,10 @@ import { CommandViewerToolsBottom } from "@/ui/viewer/CommandViewerTools";
 function setup() {
     const saveData = vi.fn().mockResolvedValue(undefined);
     const plugin = {
-        app: { commands: { commands: {} } },
+        app: {
+            commands: { commands: {} },
+            keymap: { pushScope: vi.fn(), popScope: vi.fn() },
+        },
         saveData,
     } as unknown as SlashCommanderPlugin;
     useSettingStore.setState({

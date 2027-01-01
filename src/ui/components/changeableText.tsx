@@ -1,13 +1,23 @@
+import type { Keymap } from "obsidian";
 import { type KeyboardEvent, type ReactElement, useState } from "react";
 
+import { useEditingScope } from "@/ui/useEditingScope";
+
 interface Props {
+    keymap: Keymap;
     value: string;
     handleChange: (name: string) => void;
     ariaLabel: string;
 }
 
-export default function ChangeableText({ value, handleChange, ariaLabel }: Props): ReactElement {
+export default function ChangeableText({
+    keymap,
+    value,
+    handleChange,
+    ariaLabel,
+}: Props): ReactElement {
     const [mode, setMode] = useState<"idle" | "editing" | "refocus">("idle");
+    useEditingScope(keymap, mode === "editing");
 
     const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
         if (event.nativeEvent.isComposing) return;

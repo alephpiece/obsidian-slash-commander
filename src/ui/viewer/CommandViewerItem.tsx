@@ -1,5 +1,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { t } from "i18next";
 
 import type { SlashCommand } from "@/data/models/SlashCommand";
 import { useSettingStore } from "@/data/stores/useSettingStore";
@@ -63,9 +64,11 @@ export function CommandViewerItem({
             className={`cmdr-command-wrapper cmdr-sortable-item ${clone ? "cmdr-clone" : ""}`}
             style={style}
             data-id={id}
+            inert={clone}
         >
             <ObsidianIcon
                 icon="grip-vertical"
+                aria-label={t("bindings.move", { name: command.name })}
                 className="setting-editor-extra-setting-button cmdr-drag-handle-icon"
                 {...attributes}
                 {...listeners}

@@ -87,6 +87,7 @@ export function CommandComponent({
             <div className="cmdr-item-info">
                 <div className="cmdr-item-name">
                     <ChangeableText
+                        keymap={plugin.app.keymap}
                         ariaLabel={t("bindings.rename", { name: pair.name })}
                         handleChange={(name) => handleUpdateCommand({ name })}
                         value={pair.name}
