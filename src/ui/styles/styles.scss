@@ -480,59 +480,61 @@ input.cmdr-menu-input[type="text"] {
     padding: 0;
 }
 
-.cmdr-suggest-item {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.8em;
-    max-width: 25em;
-    margin: 0 auto;
-
-    .cmdr-suggest-item-icon {
-        --icon-size: var(--icon-l);
-        align-self: center;
-        color: var(--icon-color);
-        opacity: var(--icon-opacity);
-
-        &.is-large {
-            --icon-size: calc(var(--icon-l) + 4px);
-        }
-    }
-
-    .cmdr-suggest-content {
-        flex: 1 1 auto;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        .cmdr-suggest-item-description {
-            font-size: smaller;
-            color: dimgray;
-        }
-
-        .cmdr-suggest-item-source {
-            font-style: italic;
-            color: dimgray;
-        }
-    }
-
-    .cmdr-suggest-group-name {
-        flex: 1 1 auto;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-        font-weight: var(--font-medium);
-    }
-
-    .cmdr-suggest-chevron {
-        display: flex;
-        color: var(--text-muted);
-        --icon-size: var(--icon-s);
-    }
-}
-
 .cmdr-suggest-item-icon {
+    --icon-size: var(--icon-l);
     display: flex;
     align-self: center;
     justify-content: center;
+    color: var(--icon-color);
+    opacity: var(--icon-opacity);
+}
+
+.suggestion-item > .cmdr-suggest-item {
+    display: grid;
+    grid-template-columns: var(--icon-l) minmax(0, 1fr);
+    column-gap: 0.65em;
+    align-items: center;
+    max-width: 25em;
+    margin: 0 auto;
+
+    .cmdr-suggest-content {
+        overflow-wrap: anywhere;
+    }
+
+    .cmdr-suggest-item-description {
+        grid-column: 2;
+        max-inline-size: 21em;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+        font-size: var(--font-ui-smaller);
+        color: var(--text-muted);
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .cmdr-suggest-item-source {
+        font-style: italic;
+        color: var(--text-muted);
+    }
+
+    .cmdr-suggest-group-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .cmdr-suggest-chevron {
+        --icon-size: var(--icon-s);
+        grid-area: 1 / 3;
+        display: flex;
+        color: var(--text-muted);
+    }
+}
+
+.suggestion:has(.cmdr-suggest-item-description) .cmdr-suggest-group-name {
+    line-height: 1.6;
 }
 
 .cmdr-standalone-menu {
@@ -933,6 +935,7 @@ input.cmdr-menu-input[type="text"] {
 
     .cmdr-suggest-item {
         cursor: pointer;
+        gap: 0.8em;
         display: flex;
         align-items: center;
         justify-content: space-between;

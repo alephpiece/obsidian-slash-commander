@@ -1,5 +1,5 @@
 import { t } from "i18next";
-import { type FuzzyMatch, renderMatches, setIcon } from "obsidian";
+import { type FuzzyMatch, renderMatches, setIcon, setTooltip } from "obsidian";
 
 import type { SlashCommand } from "@/data/models/SlashCommand";
 import { useSettingStore } from "@/data/stores/useSettingStore";
@@ -10,6 +10,12 @@ import {
     isCommandGroup,
     isCommandNameUniqueInItems,
 } from "@/services/command";
+
+function showClippedDescription(this: HTMLElement): void {
+    if (this.scrollHeight > this.clientHeight) {
+        setTooltip(this, this.getText(), { placement: "right" });
+    }
+}
 
 /**
  * Obsidian replaces rows on each query without a per-row teardown callback.
@@ -42,11 +48,9 @@ export function renderSuggestionItem(
 
     const { showDescriptions, showSourcesForDuplicates } = useSettingStore.getState().settings;
     const row = el.createDiv("cmdr-suggest-item");
-    const icon = row.createDiv("cmdr-suggest-item-icon");
-    setIcon(icon, item.icon);
+    setIcon(row.createDiv("cmdr-suggest-item-icon"), item.icon);
 
-    const content = row.createDiv("cmdr-suggest-content");
-    const title = content.createDiv();
+    const title = row.createDiv("cmdr-suggest-content");
     renderMatches(title, item.name, match?.matches ?? null);
 
     if (showSourcesForDuplicates && !isCommandNameUniqueInItems(item, renderedItems)) {
@@ -56,7 +60,10 @@ export function renderSuggestionItem(
         });
     }
     if (showDescriptions) {
-        icon.addClass("is-large");
-        content.createDiv({ cls: "cmdr-suggest-item-description", text: command.name });
+        const description = row.createDiv({
+            cls: "cmdr-suggest-item-description",
+            text: command.name,
+        });
+        description.addEventListener("pointerover", showClippedDescription);
     }
 }
