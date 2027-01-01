@@ -85,7 +85,7 @@ describe("viewer tree utilities", () => {
         expect(grandchild?.parentId).toBe("child");
     });
 
-    it("flattens expanded trees and skips collapsed descendants", () => {
+    it("hides collapsed descendants while dragging and preserves them when rebuilding", () => {
         const tree = createTree();
 
         expect(flattenTree(tree).map((item) => item.id)).toEqual([
@@ -98,7 +98,9 @@ describe("viewer tree utilities", () => {
 
         const collapsed = setProperty(tree, "group", "collapsed", () => true);
 
-        expect(flattenTree(collapsed).map((item) => item.id)).toEqual(["first", "group", "last"]);
+        const visible = flattenTree(collapsed);
+        expect(visible.map((item) => item.id)).toEqual(["first", "group", "last"]);
+        expect(buildTree(visible)).toEqual(collapsed);
     });
 
     it("rebuilds a tree from flattened items", () => {
