@@ -1,48 +1,19 @@
-import type { ChangeEvent, ReactElement } from "react";
+import { type ChangeEvent, type ReactElement, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useSettings, useUpdateSettings } from "@/data/stores/useSettingStore";
-import SlashCommanderPlugin from "@/main";
+import { useSettingStore, useUpdateSettings } from "@/data/stores/useSettingStore";
+import { reportSaveError } from "@/ui/reportSaveError";
 
 import ObsidianIcon from "./obsidianIconComponent";
 
-interface TriggerViewerProps {
-    plugin: SlashCommanderPlugin;
-    children?: ReactElement | ReactElement[];
-}
-
-export default function TriggerViewer({ children }: TriggerViewerProps): ReactElement {
+export default function TriggerViewer(): ReactElement {
     const { t } = useTranslation();
-    const settings = useSettings();
+    const triggers = useSettingStore((state) => state.settings.extraTriggers);
     const updateSettings = useUpdateSettings();
-    const triggers = settings.extraTriggers;
+    const addedIndex = useRef<number | null>(null);
 
-    const handleTriggerChange = async (index: number, value: string): Promise<void> => {
-        if (triggers[index] !== value) {
-            const newTriggers = [...triggers];
-            newTriggers[index] = value;
-
-            await updateSettings({
-                extraTriggers: newTriggers,
-            });
-        }
-    };
-
-    const handleTriggerDelete = async (index: number): Promise<void> => {
-        const newTriggers = [...triggers];
-        newTriggers.splice(index, 1);
-
-        await updateSettings({
-            extraTriggers: newTriggers,
-        });
-    };
-
-    const handleAddTrigger = async (): Promise<void> => {
-        const newTriggers = [...triggers, ""];
-
-        await updateSettings({
-            extraTriggers: newTriggers,
-        });
+    const saveTriggers = (extraTriggers: string[]): void => {
+        void updateSettings({ extraTriggers }).catch(reportSaveError);
     };
 
     return (
@@ -55,8 +26,9 @@ export default function TriggerViewer({ children }: TriggerViewerProps): ReactEl
                 type="button"
                 className="cmdr-trigger-add"
                 aria-label={t("common.add")}
-                onClick={(): void => {
-                    void handleAddTrigger();
+                onClick={() => {
+                    addedIndex.current = triggers.length;
+                    saveTriggers([...triggers, ""]);
                 }}
             >
                 {t("common.add")}
@@ -65,19 +37,26 @@ export default function TriggerViewer({ children }: TriggerViewerProps): ReactEl
                 {triggers.map((trigger, index) => (
                     <div key={`trigger-${index}`} className="cmdr-trigger-pill">
                         <input
+                            ref={(input) => {
+                                if (input && addedIndex.current === index) {
+                                    addedIndex.current = null;
+                                    input.focus();
+                                }
+                            }}
+                            aria-label={`${t("triggers.extra.title")} ${index + 1}`}
                             value={trigger}
                             style={{ width: `${Math.max(trigger.length + 2, 8)}ch` }}
                             onChange={(e: ChangeEvent<HTMLInputElement>): void => {
-                                void handleTriggerChange(index, e.currentTarget.value);
+                                const next = [...triggers];
+                                next[index] = e.currentTarget.value;
+                                saveTriggers(next);
                             }}
                         />
                         <button
                             type="button"
                             className="cmdr-trigger-delete clickable-icon"
                             aria-label={t("common.delete")}
-                            onClick={(): void => {
-                                void handleTriggerDelete(index);
-                            }}
+                            onClick={() => saveTriggers(triggers.filter((_, i) => i !== index))}
                         >
                             <ObsidianIcon
                                 className="cmdr-icon"
@@ -87,7 +66,6 @@ export default function TriggerViewer({ children }: TriggerViewerProps): ReactEl
                         </button>
                     </div>
                 ))}
-                {children}
             </div>
         </div>
     );

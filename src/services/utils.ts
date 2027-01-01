@@ -12,7 +12,7 @@ export function isTriggerInConflicts(plugin: SlashCommanderPlugin): boolean {
     const { mainTrigger, extraTriggers, useExtraTriggers } = settings;
 
     return (
-        plugin.app.internalPlugins.plugins["slash-command"].enabled &&
+        plugin.app.internalPlugins?.plugins?.["slash-command"]?.enabled === true &&
         (mainTrigger == "/" || (useExtraTriggers && extraTriggers.includes("/")))
     );
 }

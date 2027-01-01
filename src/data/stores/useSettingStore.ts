@@ -304,7 +304,6 @@ export const useSettingStore = create<SettingState>()(
 );
 
 // Simplified hooks for specific use cases
-export const useSettings = () => useSettingStore((state) => state.settings);
 export const useUpdateSettings = () => useSettingStore((state) => state.updateSettings);
 export const useCommands = () => useSettingStore((state) => state.getCommands());
 export const useFlattenedCommands = () => useSettingStore((state) => state.getFlattenedCommands());

@@ -91,7 +91,7 @@
         "suggest.invalid_command": "無効なコマンド",
         "triggers.command.detail": "ここで指定した文字を入力するとコマンドメニューが開きます。すべてのトリガーを空にすると、手動でのみ開けます。",
         "triggers.command.title": "コマンドトリガー",
-        "triggers.conflict.detail": "トリガーを変更するか該当プラグインを無効化し、設定タブを再読み込みしてください。",
+        "triggers.conflict.detail": "トリガーを変更するか、コアプラグイン「スラッシュコマンド」を無効にしてください。",
         "triggers.conflict.title": "コマンドトリガーが 'Slash commands' プラグインと競合しています。",
         "triggers.extra.detail": "追加のコマンドトリガーを管理します。",
         "triggers.extra.title": "追加トリガー",

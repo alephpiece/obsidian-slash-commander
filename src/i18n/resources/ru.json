@@ -91,7 +91,7 @@
         "suggest.invalid_command": "Неверная команда",
         "triggers.command.detail": "Введите эти символы, чтобы открыть меню команд. Если оставить все триггеры пустыми, меню можно будет открыть только вручную.",
         "triggers.command.title": "Триггер команд",
-        "triggers.conflict.detail": "Измените триггеры или отключите плагин выше, затем перезагрузите вкладку настроек.",
+        "triggers.conflict.detail": "Выберите другой триггер или отключите встроенный плагин Slash commands.",
         "triggers.conflict.title": "Один из триггеров конфликтует с плагином 'Slash commands'.",
         "triggers.extra.detail": "Управление дополнительными триггерами команд.",
         "triggers.extra.title": "Дополнительные триггеры",

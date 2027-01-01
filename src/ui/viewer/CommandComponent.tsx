@@ -126,6 +126,7 @@ export function CommandComponent({
                         icon={isCollapsed ? "chevron-right" : "chevron-down"}
                         className="cmdr-command-control-icon clickable-icon"
                         onClick={handleCollapse}
+                        aria-expanded={!isCollapsed}
                         aria-label={
                             isCollapsed ? t("bindings.group.expand") : t("bindings.group.collapse")
                         }

@@ -144,46 +144,24 @@
     }
 }
 
-.cmdr-setting-collapser {
-    .cmdr-setting-collapser-content {
-        transition: all 0.3s ease-in-out;
-        overflow: hidden;
+.cmdr-bindings-header {
+    display: flex;
+    align-items: center;
+    gap: var(--size-4-3);
+    margin-bottom: var(--size-4-2);
 
-        .setting-item {
-            padding-top: 12px;
-        }
-    }
-
-    .cmdr-setting-collapser-header-container {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        width: 100%;
-        margin-bottom: 8px;
-    }
-
-    .cmdr-setting-collapser-header {
-        display: flex;
-        cursor: pointer;
-        margin: 0;
+    h2 {
         flex: 1;
-
-        span {
-            font-weight: 600;
-            margin-top: 0;
-            align-self: end;
-        }
+        margin: 0;
     }
 
-    .cmdr-setting-collapser-tools {
-        display: flex;
-        align-items: center;
-        margin-left: 12px;
-    }
-
-    &[aria-expanded="false"] .cmdr-setting-collapser-content {
-        max-height: 0 !important;
-        transition: max-height 0.3s cubic-bezier(0, 1, 0, 1);
+    button[aria-expanded] {
+        justify-content: flex-start;
+        gap: var(--size-2-2);
+        width: 100%;
+        padding-inline-start: 0;
+        color: inherit;
+        font: inherit;
     }
 }
 
@@ -195,7 +173,7 @@
     justify-content: center;
     align-items: center;
 
-    button {
+    .mod-cta {
         margin: 0 24px;
     }
 }
@@ -567,6 +545,25 @@ input.cmdr-menu-input[type="text"] {
     }
 }
 
+.cmdr-settings-editor {
+    width: 100%;
+    min-width: 0;
+
+    > .cmdr-trigger-setting {
+        padding: 0;
+    }
+}
+
+.setting-item.cmdr-trigger-conflict {
+    border-inline-start: 3px solid var(--text-error);
+    padding-inline-start: var(--size-4-3);
+
+    .setting-item-name {
+        color: var(--text-error);
+        font-weight: var(--font-semibold);
+    }
+}
+
 .cmdr-trigger-setting {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -655,7 +652,6 @@ input.cmdr-menu-input[type="text"] {
             opacity: 1;
         }
     }
-
 }
 
 .cmdr-trigger-add {
@@ -686,6 +682,7 @@ input.cmdr-menu-input[type="text"] {
         align-items: center;
         padding: 6px 2px;
         width: 100%;
+        min-width: 0;
 
         > *:first-child {
             margin-inline-end: var(--size-2-3);
@@ -734,20 +731,15 @@ input.cmdr-menu-input[type="text"] {
 
     .cmdr-command-control-icon {
         box-sizing: border-box;
-        width: calc(
-            var(--clickable-icon-size) + var(--size-2-3) + var(--size-2-3)
-        );
-        height: calc(
-            var(--clickable-icon-size) + var(--size-2-2) + var(--size-2-2)
-        );
+        width: calc(var(--clickable-icon-size) + var(--size-2-3) + var(--size-2-3));
+        height: calc(var(--clickable-icon-size) + var(--size-2-2) + var(--size-2-2));
         padding: var(--size-2-2) var(--size-2-3);
         display: flex;
         align-items: center;
         justify-content: center;
         color: var(--icon-color);
         opacity: var(--icon-opacity);
-        flex: 0 0
-            calc(var(--clickable-icon-size) + var(--size-2-3) + var(--size-2-3));
+        flex: 0 0 calc(var(--clickable-icon-size) + var(--size-2-3) + var(--size-2-3));
     }
 
     .cmdr-command-control-icon.clickable-icon {

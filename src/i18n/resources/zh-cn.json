@@ -91,7 +91,7 @@
         "suggest.invalid_command": "无效的命令",
         "triggers.command.detail": "输入这些字符可打开命令菜单。所有触发符留空时，菜单只能手动打开。",
         "triggers.command.title": "命令触发符",
-        "triggers.conflict.detail": "请修改触发符或禁用上述插件，然后重新加载此设置选项卡以消除此警告。",
+        "triggers.conflict.detail": "请更换触发符，或禁用内置的斜杠命令插件。",
         "triggers.conflict.title": "某个命令触发符与'Slash commands'插件冲突。",
         "triggers.extra.detail": "管理额外的命令触发符。",
         "triggers.extra.title": "额外触发符",
