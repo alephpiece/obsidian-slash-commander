@@ -12,10 +12,10 @@ import {
     TextComponent,
 } from "obsidian";
 import { createElement } from "react";
-import { createRoot } from "react-dom/client";
 
 import { SlashCommand } from "@/data/models/SlashCommand";
 import SlashCommanderPlugin from "@/main";
+import { renderSuggestionItem } from "@/ui/suggest/renderSuggestionItem";
 import SuggestedCommand from "@/ui/suggest/SuggestedCommand";
 import SuggestedGroup from "@/ui/suggest/SuggestedGroup";
 
@@ -270,8 +270,8 @@ export class MenuSuggestionModal extends SuggestionModal<SlashCommand> {
             return;
         }
 
-        const root = createRoot(el);
-        root.render(
+        renderSuggestionItem(
+            el,
             createElement(isCommandGroup(result.item) ? SuggestedGroup : SuggestedCommand, {
                 plugin: this.plugin,
                 result,

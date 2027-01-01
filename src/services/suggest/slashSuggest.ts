@@ -11,13 +11,13 @@ import {
     TFile,
 } from "obsidian";
 import { createElement } from "react";
-import { createRoot } from "react-dom/client";
 
 import { SlashCommand } from "@/data/models/SlashCommand";
 import { useSettingStore } from "@/data/stores/useSettingStore";
 import SlashCommanderPlugin from "@/main";
 import { isCommandGroup } from "@/services/command";
 import { SlashCommandMatch } from "@/services/search";
+import { renderSuggestionItem } from "@/ui/suggest/renderSuggestionItem";
 import SuggestedCommand from "@/ui/suggest/SuggestedCommand";
 import SuggestedGroup from "@/ui/suggest/SuggestedGroup";
 
@@ -116,8 +116,8 @@ export class SlashSuggester extends EditorSuggest<FuzzyMatch<SlashCommand>> {
 
     public renderSuggestion(result: FuzzyMatch<SlashCommand>, el: HTMLElement): void {
         this.containerEl = el;
-        const root = createRoot(el);
-        root.render(
+        renderSuggestionItem(
+            el,
             createElement(isCommandGroup(result.item) ? SuggestedGroup : SuggestedCommand, {
                 plugin: this.plugin,
                 result: result,

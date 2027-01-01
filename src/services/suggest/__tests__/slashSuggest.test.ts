@@ -180,4 +180,19 @@ describe("SlashSuggester", () => {
 
         expect(plugin.app.commands.executeCommandById).not.toHaveBeenCalled();
     });
+
+    it("fills a suggestion before returning, so empty items are never painted", () => {
+        const suggester = new SlashSuggester(createPlugin());
+        const el = document.createElement("div");
+
+        suggester.renderSuggestion(
+            {
+                item: createCommand({ action: undefined, isGroup: true, name: "Group" }),
+                match: null,
+            } as any,
+            el
+        );
+
+        expect(el.textContent).toBe("Group");
+    });
 });
