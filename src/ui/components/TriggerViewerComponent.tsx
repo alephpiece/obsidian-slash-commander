@@ -1,4 +1,4 @@
-import type { ChangeEvent, ReactElement } from "react";
+import { type ChangeEvent, type ReactElement, useRef } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useSettingStore, useUpdateSettings } from "@/data/stores/useSettingStore";
@@ -10,6 +10,7 @@ export default function TriggerViewer(): ReactElement {
     const { t } = useTranslation();
     const triggers = useSettingStore((state) => state.settings.extraTriggers);
     const updateSettings = useUpdateSettings();
+    const addedIndex = useRef<number | null>(null);
 
     const saveTriggers = (extraTriggers: string[]): void => {
         void updateSettings({ extraTriggers }).catch(reportSaveError);
@@ -25,7 +26,10 @@ export default function TriggerViewer(): ReactElement {
                 type="button"
                 className="cmdr-trigger-add"
                 aria-label={t("common.add")}
-                onClick={() => saveTriggers([...triggers, ""])}
+                onClick={() => {
+                    addedIndex.current = triggers.length;
+                    saveTriggers([...triggers, ""]);
+                }}
             >
                 {t("common.add")}
             </button>
@@ -33,6 +37,12 @@ export default function TriggerViewer(): ReactElement {
                 {triggers.map((trigger, index) => (
                     <div key={`trigger-${index}`} className="cmdr-trigger-pill">
                         <input
+                            ref={(input) => {
+                                if (input && addedIndex.current === index) {
+                                    addedIndex.current = null;
+                                    input.focus();
+                                }
+                            }}
                             aria-label={`${t("triggers.extra.title")} ${index + 1}`}
                             value={trigger}
                             style={{ width: `${Math.max(trigger.length + 2, 8)}ch` }}
