@@ -19,7 +19,7 @@ import BindingEditorModal from "@/ui/modals/BindingEditorModal";
 export interface CommandProps {
     plugin: SlashCommanderPlugin;
     pair: SlashCommand;
-    handleRemove: () => void;
+    handleRemove?: () => void;
     handleNewIcon: () => void;
     handleRename: (name: string) => void;
     handleDeviceModeChange: (mode?: string) => void;

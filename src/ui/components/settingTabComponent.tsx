@@ -69,7 +69,7 @@ export default function SettingTabComponent({ plugin }: SettingTabProps): ReactE
                     value={settings.useExtraTriggers}
                     changeHandler={(value): void => {
                         void updateSettings({
-                            useExtraTriggers: !value,
+                            useExtraTriggers: value,
                         });
                     }}
                 />
@@ -80,7 +80,7 @@ export default function SettingTabComponent({ plugin }: SettingTabProps): ReactE
                     value={settings.triggerOnlyOnNewLine}
                     changeHandler={(value): void => {
                         void updateSettings({
-                            triggerOnlyOnNewLine: !value,
+                            triggerOnlyOnNewLine: value,
                         });
                     }}
                 />
@@ -90,7 +90,7 @@ export default function SettingTabComponent({ plugin }: SettingTabProps): ReactE
                     value={settings.showDescriptions}
                     changeHandler={(value): void => {
                         void updateSettings({
-                            showDescriptions: !value,
+                            showDescriptions: value,
                         });
                     }}
                 />
@@ -100,7 +100,7 @@ export default function SettingTabComponent({ plugin }: SettingTabProps): ReactE
                     value={settings.showSourcesForDuplicates}
                     changeHandler={(value): void => {
                         void updateSettings({
-                            showSourcesForDuplicates: !value,
+                            showSourcesForDuplicates: value,
                         });
                     }}
                 />
@@ -110,7 +110,7 @@ export default function SettingTabComponent({ plugin }: SettingTabProps): ReactE
                     value={settings.confirmDeletion}
                     changeHandler={(value): void => {
                         void updateSettings({
-                            confirmDeletion: !value,
+                            confirmDeletion: value,
                         });
                     }}
                 />

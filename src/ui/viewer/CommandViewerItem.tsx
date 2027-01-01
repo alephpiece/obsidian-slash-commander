@@ -2,11 +2,9 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
 import { useSettingStore } from "@/data/stores/useSettingStore";
-import { useSettings } from "@/data/stores/useSettingStore";
 import { isRootCommand } from "@/services/command";
 import BindingEditorModal from "@/ui/modals/BindingEditorModal";
 import ChooseIconModal from "@/ui/modals/ChooseIconModal";
-import ConfirmDeleteModal from "@/ui/modals/ConfirmDeleteModal";
 import { CommandComponent } from "@/ui/viewer/CommandComponent";
 
 import ObsidianIcon from "../components/obsidianIconComponent";
@@ -39,7 +37,6 @@ export function CommandViewerItem({
     });
 
     const { addCommand, updateCommand } = useSettingStore();
-    const settings = useSettings();
 
     const style = {
         transform: CSS.Transform.toString(transform),
@@ -47,16 +44,6 @@ export function CommandViewerItem({
         opacity: isDragging ? 0.5 : undefined,
         "--depth": depth,
         "--indentation-width": `${indentationWidth}px`,
-    };
-
-    const handleRemove = async (): Promise<void> => {
-        if (onRemove) {
-            if (settings.confirmDeletion) {
-                await new ConfirmDeleteModal(plugin, command, onRemove).didChooseRemove();
-            } else {
-                onRemove();
-            }
-        }
     };
 
     const handleAddChild = async (): Promise<void> => {
@@ -91,9 +78,7 @@ export function CommandViewerItem({
             <CommandComponent
                 pair={command}
                 plugin={plugin}
-                handleRemove={(): void => {
-                    void handleRemove();
-                }}
+                handleRemove={onRemove}
                 handleNewIcon={(): void => {
                     new ChooseIconModal(plugin, command, () => {
                         void updateCommand(command.id, { icon: command.icon });

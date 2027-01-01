@@ -20,7 +20,10 @@ import { useCallback, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
+import type { SlashCommand } from "@/data/models/SlashCommand";
 import { useCommands, useSettingStore } from "@/data/stores/useSettingStore";
+import ConfirmCommandModal from "@/ui/modals/ConfirmCommandModal";
+import { reportSaveError } from "@/ui/reportSaveError";
 import {
     buildTree,
     commandsToTreeItems,
@@ -77,7 +80,7 @@ export function CommandViewer({
 }: CommandViewerProps) {
     const { t } = useTranslation();
     const commands = useCommands();
-    const { updateSettings } = useSettingStore();
+    const { settings, updateSettings } = useSettingStore();
 
     // Convert SlashCommand array to dndkit-compatible tree structure
     const commandItems = useMemo(() => commandsToTreeItems(commands), [commands]);
@@ -236,11 +239,17 @@ export function CommandViewer({
         viewerBody?.removeClass("cmdr-dragging");
     }
 
-    // Handle item remove
-    async function handleRemove(id: UniqueIdentifier) {
-        const newItems = removeItem(items, id);
-        setItems(newItems);
-        await saveChangesToStore(newItems);
+    async function handleRemove(command: SlashCommand): Promise<void> {
+        const action = command.isGroup ? "remove-group" : "remove";
+        const choice = settings.confirmDeletion
+            ? await ConfirmCommandModal.ask(plugin.app, action)
+            : "confirm";
+        if (choice === "cancel") return;
+
+        const bindings = treeItemsToCommands(removeItem(items, command.id));
+        await updateSettings(
+            choice === "never-ask" ? { bindings, confirmDeletion: false } : { bindings }
+        );
     }
 
     // Handle item collapse
@@ -261,7 +270,7 @@ export function CommandViewer({
                         onDragMove={handleDragMove}
                         onDragOver={handleDragOver}
                         onDragEnd={(event): void => {
-                            void handleDragEnd(event);
+                            void handleDragEnd(event).catch(reportSaveError);
                         }}
                         onDragCancel={handleDragCancel}
                     >
@@ -283,7 +292,7 @@ export function CommandViewer({
                                     onRemove={
                                         removable
                                             ? (): void => {
-                                                  void handleRemove(id);
+                                                  void handleRemove(command).catch(reportSaveError);
                                               }
                                             : undefined
                                     }

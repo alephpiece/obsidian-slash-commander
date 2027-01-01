@@ -81,6 +81,7 @@
         "settings.newline_only.detail": "Показувати лише команди, що починаються з нового рядка. Вимкніть для активації налаштування кожної команди.",
         "settings.newline_only": "Тільки з нового рядка",
         "settings.open": "Відкрити налаштування",
+        "settings.save_failed": "Не вдалося зберегти зміни в Slash Commander.",
         "settings.show_descriptions.detail": "Показувати описи команд у пропозиціях редактору.",
         "settings.show_descriptions": "Описання команд",
         "settings.show_sources.detail": "Показувати джерела команд у пропозиціях редактору для дубльованих назв.",

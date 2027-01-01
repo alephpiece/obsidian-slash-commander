@@ -81,6 +81,7 @@
         "settings.newline_only.detail": "新行開始時のトリガーのみコマンドを表示。無効にするとコマンドごとの設定が有効になります。",
         "settings.newline_only": "新行のみ",
         "settings.open": "設定を開く",
+        "settings.save_failed": "Slash Commander の変更を保存できませんでした。",
         "settings.show_descriptions.detail": "エディタのサジェストに常にコマンド説明を表示します。",
         "settings.show_descriptions": "コマンド説明を表示",
         "settings.show_sources.detail": "重複したコマンド名の場合、エディタサジェストに出典プラグインを表示します。",
