@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("i18next", () => ({ t: (key: string) => key }));
 
 import type { SlashCommand } from "@/data/models/SlashCommand";
-import { noticeMessages } from "@/test/mocks/obsidian";
+import { useSettingStore } from "@/data/stores/useSettingStore";
+import { iconCalls, noticeMessages } from "@/test/mocks/obsidian";
 
 import { MenuSuggestionModal } from "../suggester";
 
@@ -22,6 +23,9 @@ function createPlugin() {
     return {
         app: {
             commands: {
+                commands: {
+                    "plugin-one:open": { id: "plugin-one:open", name: "Open current note" },
+                },
                 executeCommandById: vi.fn(),
             },
             keymap: {
@@ -53,6 +57,8 @@ describe("MenuSuggestionModal", () => {
 
     afterEach(() => {
         document.body.replaceChildren();
+        iconCalls.length = 0;
+        useSettingStore.setState(useSettingStore.getInitialState());
     });
 
     it("returns command names as fuzzy-search text", () => {
@@ -114,6 +120,25 @@ describe("MenuSuggestionModal", () => {
         expect(plugin.app.commands.executeCommandById).toHaveBeenCalledWith("plugin-one:open");
         expect(plugin.app.keymap.popScope).toHaveBeenCalledOnce();
         expect(input.inputEl.isConnected).toBe(false);
+    });
+
+    it("applies changed settings to new results without updating discarded rows", async () => {
+        const { modal } = createModal([createCommand()]);
+        modal.open();
+        modal.suggester.setSuggestions(modal.getSuggestions(""));
+        const discarded = modal.suggester.suggestions[0];
+        expect(discarded.textContent).toBe("Open note");
+        modal.close();
+
+        await useSettingStore.getState().updateSettings({ showDescriptions: true });
+
+        expect(discarded.isConnected).toBe(false);
+        expect(discarded.querySelector(".cmdr-suggest-item-description")).toBeNull();
+        const fresh = document.createElement("div");
+        modal.renderSuggestion(modal.getSuggestions("open")[0], fresh);
+        expect(fresh.querySelector(".cmdr-suggest-item-description")?.textContent).toBe(
+            "Open current note"
+        );
     });
 
     it("fills a suggestion before returning, so empty items are never painted", () => {

@@ -10,7 +10,6 @@ import {
     prepareFuzzySearch,
     TFile,
 } from "obsidian";
-import { createElement } from "react";
 
 import { SlashCommand } from "@/data/models/SlashCommand";
 import { useSettingStore } from "@/data/stores/useSettingStore";
@@ -18,12 +17,9 @@ import SlashCommanderPlugin from "@/main";
 import { isCommandGroup } from "@/services/command";
 import { SlashCommandMatch } from "@/services/search";
 import { renderSuggestionItem } from "@/ui/suggest/renderSuggestionItem";
-import SuggestedCommand from "@/ui/suggest/SuggestedCommand";
-import SuggestedGroup from "@/ui/suggest/SuggestedGroup";
 
 export class SlashSuggester extends EditorSuggest<FuzzyMatch<SlashCommand>> {
     private plugin: SlashCommanderPlugin;
-    private containerEl: HTMLElement;
     private currentFilePath: string | null = null;
     private currentRenderedItems: SlashCommand[] = [];
 
@@ -115,18 +111,6 @@ export class SlashSuggester extends EditorSuggest<FuzzyMatch<SlashCommand>> {
     }
 
     public renderSuggestion(result: FuzzyMatch<SlashCommand>, el: HTMLElement): void {
-        this.containerEl = el;
-        renderSuggestionItem(
-            el,
-            createElement(isCommandGroup(result.item) ? SuggestedGroup : SuggestedCommand, {
-                plugin: this.plugin,
-                result: result,
-                renderedItems: this.currentRenderedItems,
-            })
-        );
-    }
-
-    public unload(): void {
-        // Clean up resources if needed
+        renderSuggestionItem(el, this.plugin, result, this.currentRenderedItems);
     }
 }

@@ -1,3 +1,4 @@
+import type { EditorSuggestContext } from "obsidian";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const getFlatValidCommandsMock = vi.fn();
@@ -32,6 +33,9 @@ function createPlugin() {
     return {
         app: {
             commands: {
+                commands: {
+                    "test:command": { id: "test:command", name: "Test command" },
+                },
                 executeCommandById: vi.fn(),
             },
         },
@@ -179,6 +183,21 @@ describe("SlashSuggester", () => {
         } as any);
 
         expect(plugin.app.commands.executeCommandById).not.toHaveBeenCalled();
+    });
+
+    it("renders a command synchronously for a bare slash with no fuzzy match", () => {
+        const suggester = new SlashSuggester(createPlugin());
+        getFlatValidCommandsMock.mockReturnValue([createCommand()]);
+        const [result] = suggester.getSuggestions({
+            query: "",
+            start: { ch: 0, line: 0 },
+        } as EditorSuggestContext);
+        const el = document.createElement("div");
+
+        suggester.renderSuggestion(result, el);
+
+        expect(el.textContent).toBe("Test command");
+        expect(el.querySelector(".suggestion-highlight")).toBeNull();
     });
 
     it("fills a suggestion before returning, so empty items are never painted", () => {
