@@ -663,7 +663,7 @@ export default class BindingEditorModal extends Modal {
         }
 
         // Validate command (not required for command groups)
-        if (!this.isGroup && !this.action) {
+        if (!this.isGroup && !this.action?.trim()) {
             const commandWrapper = this.contentEl.querySelectorAll(
                 ".cmdr-setting-item"
             )[3] as HTMLElement;
@@ -689,15 +689,15 @@ export default class BindingEditorModal extends Modal {
             return;
         }
 
-        const name = this.name || (this.action ?? "New Group");
-
-        // Use action to store Obsidian command ID
         const commandAction = this.action ?? "";
+        const name = this.name.trim()
+            ? this.name
+            : commandAction.trim() || t("modals.bind.name.default_group");
 
         const newCommand: SlashCommand = {
             id: this.id,
             icon: this.selectedIcon,
-            name: name,
+            name,
             action: commandAction, // Store Obsidian command ID
             mode: this.deviceMode,
             triggerMode: this.triggerMode,

@@ -55,6 +55,7 @@
         "modals.bind.id.not_unique": "此 ID 已被使用，请选择其他 ID",
         "modals.bind.is_group.field": "是否为命令组？",
         "modals.bind.is_group.move_children": "要改为普通命令，请先将所有子命令移出此组。",
+        "modals.bind.name.default_group": "新命令组",
         "modals.bind.name.field": "名称",
         "modals.bind.name.placeholder": "输入自定义名称",
         "modals.bind.no_results": "没有找到结果",

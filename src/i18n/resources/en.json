@@ -55,6 +55,7 @@
         "modals.bind.id.not_unique": "This ID is already in use, please choose another one",
         "modals.bind.is_group.field": "Is group?",
         "modals.bind.is_group.move_children": "Move the child commands out of this group before turning it into a command.",
+        "modals.bind.name.default_group": "New group",
         "modals.bind.name.field": "Name",
         "modals.bind.name.placeholder": "Enter a custom name",
         "modals.bind.no_results": "No results found",

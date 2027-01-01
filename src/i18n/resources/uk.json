@@ -55,6 +55,7 @@
         "modals.bind.id.not_unique": "Такий ID вже зайнятий, спробуйте вибрати інший",
         "modals.bind.is_group.field": "Група?",
         "modals.bind.is_group.move_children": "Щоб перетворити групу на команду, спочатку перемістіть усі вкладені команди за межі групи.",
+        "modals.bind.name.default_group": "Нова група",
         "modals.bind.name.field": "Назва",
         "modals.bind.name.placeholder": "Введіть власну назву",
         "modals.bind.no_results": "Нічого не знайдено",

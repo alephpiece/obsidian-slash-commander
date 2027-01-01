@@ -55,6 +55,7 @@
         "modals.bind.id.not_unique": "Этот ID уже используется, пожалуйста, выберите другой",
         "modals.bind.is_group.field": "Это группа?",
         "modals.bind.is_group.move_children": "Чтобы преобразовать группу в команду, сначала переместите все вложенные команды из группы.",
+        "modals.bind.name.default_group": "Новая группа",
         "modals.bind.name.field": "Название",
         "modals.bind.name.placeholder": "Введите пользовательское имя",
         "modals.bind.no_results": "Результаты не найдены",
