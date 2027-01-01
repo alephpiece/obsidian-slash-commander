@@ -11,13 +11,15 @@ Customizable slash command list for [Obsidian](https://obsidian.md).
 
 ## Features
 
-- [x] Customizable slash command trigger (defaults to `/`)
-	- [x] Additional triggers
-   - [x] Per-command trigger modes
-- [x] Customizable slash command list
-	- [x] Drag-and-drop command setting items
- 	- [ ] Command groups
-- [x] Triggering slash commands only at the beginning of a line
+- **Customizable slash menu**
+  - Choose which commands appear and customize their names and icons.
+  - Drag and drop to reorder commands.
+- **Command groups and search**
+  - Browse groups with the mouse or arrow keys.
+  - Type after `/` to search across groups with fuzzy matching.
+- **Flexible triggers**
+  - Change the default `/` trigger or add more triggers.
+  - Limit the menu to the start of a line, or set a trigger mode for each command.
 
 ## How to install
 

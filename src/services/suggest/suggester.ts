@@ -14,10 +14,10 @@ import {
 
 import { SlashCommand } from "@/data/models/SlashCommand";
 import SlashCommanderPlugin from "@/main";
-import { matchCommands } from "@/services/search";
 import { renderSuggestionItem } from "@/ui/suggest/renderSuggestionItem";
 
 import { isCommandGroup } from "../command";
+import { CommandMenu } from "./commandMenu";
 
 export default class Suggester<T> {
     public owner: SuggestModal<T>;
@@ -80,6 +80,7 @@ export default class Suggester<T> {
         });
         this.items = items;
         this.suggestions = els;
+        this.containerEl.scrollTop = 0;
         this.setSelectedItem(0, false);
     }
     public useSelectedItem(event: MouseEvent | KeyboardEvent): void {
@@ -106,7 +107,7 @@ export default class Suggester<T> {
         this.selectedItem = nIndex;
 
         if (scroll) {
-            next.scrollIntoView(false);
+            next.scrollIntoView({ block: "nearest" });
         }
     }
 }
@@ -133,12 +134,15 @@ export abstract class SuggestionModal<T> extends FuzzySuggestModal<T> {
 
         this.suggester = new Suggester(this, this.contentEl, this.scope);
 
-        this.scope.register([], "Escape", this.close.bind(this));
+        this.scope.register([], "Escape", () => {
+            this.inputEl.blur();
+            return false;
+        });
 
         this.inputEl.addEventListener("input", this.onInputChanged.bind(this));
         this.inputEl.addEventListener("focus", this.onInputChanged.bind(this));
         this.inputEl.addEventListener("blur", this.close.bind(this));
-        this.suggestEl.on("mousedown", ".suggestion-container", (event: MouseEvent) => {
+        this.suggestEl.addEventListener("mousedown", (event) => {
             event.preventDefault();
         });
     }
@@ -207,33 +211,26 @@ export abstract class SuggestionModal<T> extends FuzzySuggestModal<T> {
 }
 
 export class MenuSuggestionModal extends SuggestionModal<SlashCommand> {
-    public items: SlashCommand[];
-    public slashcmd: SlashCommand | undefined;
-    public text: TextComponent;
-    private currentRenderedItems: SlashCommand[] = [];
+    private readonly menu = new CommandMenu(
+        this,
+        () => this.suggester.items[this.suggester.selectedItem]?.item,
+        (results, index) => {
+            this.suggester.setSuggestions(results);
+            this.suggester.setSelectedItem(index, true);
+            void this.popper?.update();
+        }
+    );
+
     public constructor(
         public plugin: SlashCommanderPlugin,
         input: TextComponent,
         items: SlashCommand[]
     ) {
         super(plugin.app, input.inputEl, items);
-        this.items = [...items];
-        this.text = input;
+    }
 
-        this.createPrompts();
-
-        this.inputEl.addEventListener("input", this.getItem.bind(this));
-    }
-    public createPrompts(): void {
-        // Implement prompt creation if needed
-    }
-    public getItem(): void {
-        // Empty method
-    }
     public getSuggestions(query: string): FuzzyMatch<SlashCommand>[] {
-        const suggestions = matchCommands(this.items, query);
-        this.currentRenderedItems = suggestions.slice(0, this.limit).map(({ item }) => item);
-        return suggestions;
+        return this.menu.getSuggestions(this.items, query);
     }
     public getItemText(item: SlashCommand): string {
         return item.name;
@@ -248,12 +245,20 @@ export class MenuSuggestionModal extends SuggestionModal<SlashCommand> {
         }
     }
     public selectSuggestion({ item }: FuzzyMatch<SlashCommand>): void {
+        if (isCommandGroup(item)) {
+            this.menu.navigate(item);
+            return;
+        }
         this.onChooseItem(item);
         this.close();
-        this.text.inputEl.remove();
+    }
+    public close(): void {
+        this.menu.reset();
+        super.close();
+        this.inputEl.remove();
     }
     public renderSuggestion(result: FuzzyMatch<SlashCommand>, el: HTMLElement): void {
-        renderSuggestionItem(el, this.plugin, result, this.currentRenderedItems);
+        renderSuggestionItem(el, this.plugin, result, this.menu);
     }
     public getItems(): SlashCommand[] {
         return this.items;

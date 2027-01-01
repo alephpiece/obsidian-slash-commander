@@ -11,7 +11,7 @@ import {
     findCommand,
     getDefaultCommands,
     getFlattenedCommands,
-    getFlatValidCommands,
+    getVisibleCommands,
     hasPathVisibilityRules,
     isCommandActive,
     isCommandNameUniqueInItems,
@@ -135,16 +135,21 @@ describe("command visibility", () => {
         expect(isCommandPathVisible(command, { filePath: "Projects\\Alpha.md" })).toBe(true);
     });
 
-    it("hides children when parent group path visibility does not match", () => {
+    it("filters groups and their children by path without changing the saved tree", () => {
         const child = createCommand({
             id: "test:child",
             action: "test:child",
             name: "Child command",
         });
+        const hidden = createCommand({
+            id: "test:hidden",
+            action: "test:hidden",
+            visibility: { pathPatterns: { exclude: ["Projects/**"] } },
+        });
         const group = createCommand({
             id: "test:group",
             action: undefined,
-            children: [child],
+            children: [child, hidden],
             isGroup: true,
             name: "Group",
             visibility: {
@@ -153,18 +158,17 @@ describe("command visibility", () => {
                 },
             },
         });
-        const plugin = createPlugin([child]);
+        const plugin = createPlugin([child, hidden]);
 
         expect(
-            getFlatValidCommands(plugin, [group], { filePath: "People/Ada.md" }).map(
+            getVisibleCommands(plugin, [group], { filePath: "People/Ada.md" }).map(
                 (command) => command.id
             )
         ).toEqual([]);
-        expect(
-            getFlatValidCommands(plugin, [group], { filePath: "Projects/Alpha.md" }).map(
-                (command) => command.id
-            )
-        ).toEqual(["test:group", "test:child"]);
+        expect(getVisibleCommands(plugin, [group], { filePath: "Projects/Alpha.md" })).toEqual([
+            { ...group, children: [child] },
+        ]);
+        expect(group.children).toEqual([child, hidden]);
     });
 
     it("hides groups when all children are hidden by child path visibility", () => {
@@ -188,7 +192,7 @@ describe("command visibility", () => {
         const plugin = createPlugin([child]);
 
         expect(
-            getFlatValidCommands(plugin, [group], { filePath: "People/Ada.md" }).map(
+            getVisibleCommands(plugin, [group], { filePath: "People/Ada.md" }).map(
                 (command) => command.id
             )
         ).toEqual([]);
@@ -211,7 +215,7 @@ describe("command visibility", () => {
         const plugin = createPlugin([child]);
 
         expect(
-            getFlatValidCommands(plugin, [group], { onNewLine: false }).map((command) => command.id)
+            getVisibleCommands(plugin, [group], { onNewLine: false }).map((command) => command.id)
         ).toEqual([]);
     });
 
@@ -238,12 +242,10 @@ describe("command visibility", () => {
         const plugin = createPlugin(commands);
 
         expect(
-            getFlatValidCommands(plugin, commands, { onNewLine: true }).map((command) => command.id)
+            getVisibleCommands(plugin, commands, { onNewLine: true }).map((command) => command.id)
         ).toEqual(["test:newline", "test:anywhere"]);
         expect(
-            getFlatValidCommands(plugin, commands, { onNewLine: false }).map(
-                (command) => command.id
-            )
+            getVisibleCommands(plugin, commands, { onNewLine: false }).map((command) => command.id)
         ).toEqual(["test:inline", "test:anywhere"]);
     });
 
@@ -297,7 +299,7 @@ describe("command availability", () => {
             registeredActions: ["test:desktop", "test:mobile", "test:current-app"],
         });
 
-        expect(getFlatValidCommands(plugin, commands).map((command) => command.id)).toEqual([
+        expect(getVisibleCommands(plugin, commands).map((command) => command.id)).toEqual([
             "test:desktop",
             "test:current-app",
         ]);

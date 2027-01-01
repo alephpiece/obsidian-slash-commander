@@ -137,7 +137,9 @@ describe("useSettingStore", () => {
         expect(useSettingStore.getState().findCommand("test:root")?.id).toBe("test:root");
         expect(useSettingStore.getState().findCommand("test:child", "test:group")).toBe(child);
         expect(useSettingStore.getState().findCommand("test:child")).toBeUndefined();
-        expect(useSettingStore.getState().findCommand("test:child", "test:missing")).toBeUndefined();
+        expect(
+            useSettingStore.getState().findCommand("test:child", "test:missing")
+        ).toBeUndefined();
     });
 
     it("returns valid commands with plugin and visibility context", () => {
@@ -161,7 +163,7 @@ describe("useSettingStore", () => {
         resetStore([visible]);
 
         expect(
-            useSettingStore.getState().getFlatValidCommands({ filePath: "Projects/A.md" })
+            useSettingStore.getState().getVisibleCommands({ filePath: "Projects/A.md" })
         ).toEqual([]);
 
         useSettingStore.getState().setPlugin(plugin);
@@ -169,13 +171,13 @@ describe("useSettingStore", () => {
         expect(
             useSettingStore
                 .getState()
-                .getFlatValidCommands({ filePath: "Projects/A.md" })
+                .getVisibleCommands({ filePath: "Projects/A.md" })
                 .map((command) => command.id)
         ).toEqual(["test:visible"]);
         expect(
             useSettingStore
                 .getState()
-                .getFlatValidCommands({ filePath: "Archive/A.md" })
+                .getVisibleCommands({ filePath: "Archive/A.md" })
                 .map((command) => command.id)
         ).toEqual([]);
     });

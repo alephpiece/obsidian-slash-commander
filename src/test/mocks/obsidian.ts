@@ -54,6 +54,10 @@ function createElementWithOptions<K extends keyof HTMLElementTagNameMap>(
 function installDomHelpers(): void {
     const proto = HTMLElement.prototype as any;
 
+    proto.scrollIntoView ??= function scrollIntoView(): void {
+        // jsdom has no layout.
+    };
+
     proto.addClass ??= function addClass(...classes: string[]) {
         this.classList.add(...classes.flatMap((cls) => cls.split(/\s+/).filter(Boolean)));
     };
@@ -249,6 +253,7 @@ export class FuzzySuggestModal<T> extends SuggestModal<T> {
 export class EditorSuggest<T> {
     public context: EditorSuggestContext | null = null;
     public limit = 100;
+    public scope = new Scope();
 
     public constructor(public app: any) {}
 

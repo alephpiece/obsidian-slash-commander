@@ -25,9 +25,11 @@ function createPlugin() {
             commands: {
                 commands: {
                     "plugin-one:open": { id: "plugin-one:open", name: "Open current note" },
+                    "plugin-one:weekly": { id: "plugin-one:weekly", name: "Open weekly note" },
                 },
                 executeCommandById: vi.fn(),
             },
+            plugins: { manifests: { "plugin-one": { name: "Plugin One" } } },
             keymap: {
                 popScope: vi.fn(),
                 pushScope: vi.fn(),
@@ -44,10 +46,6 @@ function createModal(commands: SlashCommand[]) {
         modal: new MenuSuggestionModal(plugin, input, commands),
         plugin,
     };
-}
-
-function getRenderedItems(modal: MenuSuggestionModal): SlashCommand[] {
-    return (modal as unknown as { currentRenderedItems: SlashCommand[] }).currentRenderedItems;
 }
 
 describe("MenuSuggestionModal", () => {
@@ -78,23 +76,52 @@ describe("MenuSuggestionModal", () => {
         });
         const note = createCommand({ id: "test:note", name: "Open note" });
         const open = createCommand({ id: "test:open", name: "Open" });
-        const { modal } = createModal([group, note, open]);
+        const { input, modal } = createModal([group, note, open]);
         modal.limit = 1;
 
         expect(modal.getSuggestions("open").map(({ item }) => item)).toEqual([open, note]);
-        expect(getRenderedItems(modal)).toEqual([open]);
+        input.setValue("open");
+        modal.onInputChanged();
+        expect(modal.suggester.items.map(({ item }) => item)).toEqual([open]);
+        modal.close();
     });
 
-    it("executes selected commands and ignores groups", () => {
-        const command = createCommand({ action: "plugin-one:open" });
-        const group = createCommand({ action: undefined, isGroup: true });
-        const { modal, plugin } = createModal([command, group]);
+    it("returns to the selected group without closing the menu or running a command", () => {
+        const first = createCommand({ name: "First" });
+        const child = createCommand({ name: "Child" });
+        const group = createCommand({ isGroup: true, name: "Group", children: [child] });
+        const { input, modal, plugin } = createModal([first, group]);
+        modal.onInputChanged();
+        const results = modal.suggester.items;
 
-        modal.onChooseItem(command);
-        modal.onChooseItem(group);
+        modal.selectSuggestion(results[1]);
+        expect(modal.contentEl.querySelector(".is-selected")?.textContent).toBe("Child");
+        modal.selectSuggestion(modal.suggester.items[0]);
 
-        expect(plugin.app.commands.executeCommandById).toHaveBeenCalledOnce();
-        expect(plugin.app.commands.executeCommandById).toHaveBeenCalledWith("plugin-one:open");
+        expect(modal.contentEl.querySelector(".is-selected")?.textContent).toBe("Group");
+        expect(input.inputEl.isConnected).toBe(true);
+        expect(plugin.app.commands.executeCommandById).not.toHaveBeenCalled();
+        modal.close();
+    });
+
+    it("distinguishes same-source search results after leaving a group", () => {
+        const daily = createCommand();
+        const weekly = createCommand({ id: "test:weekly", action: "plugin-one:weekly" });
+        const { input, modal } = createModal([
+            createCommand({ id: "daily", name: "Daily", isGroup: true, children: [daily] }),
+            createCommand({ id: "weekly", name: "Weekly", isGroup: true, children: [weekly] }),
+        ]);
+
+        modal.onInputChanged();
+        modal.selectSuggestion(modal.suggester.items[1]);
+        input.setValue("open");
+        modal.onInputChanged();
+
+        expect(modal.suggester.suggestions.map((row) => row.textContent)).toEqual([
+            "Open note Daily",
+            "Open note Weekly",
+        ]);
+        modal.close();
     });
 
     it("shows an invalid-command notice for commands without actions", () => {

@@ -27,21 +27,14 @@ export class MenuSuggest {
 
         this.search = new TextComponent(this.scrollArea);
 
-        // Additional events
-        this.search.inputEl.addEventListener("blur", this.returnFocus.bind(this));
-        this.search.inputEl.addEventListener("keydown", (event) => {
-            if (event.key == "Escape") {
-                this.returnFocus();
-                // this.close();
-            }
-        });
+        this.search.inputEl.addEventListener("blur", () => this.editor?.focus());
 
         // Cursor position
         const cursor = this.editor.getCursor("from");
 
         // Filter suggestions and open the menu modal
         const onNewLine = cursor.ch == 0;
-        const validCommands = useSettingStore.getState().getFlatValidCommands({
+        const validCommands = useSettingStore.getState().getVisibleCommands({
             filePath: this.plugin.app.workspace.getActiveFile()?.path ?? null,
             onNewLine,
         });
@@ -92,9 +85,5 @@ export class MenuSuggest {
 
     public close(): void {
         this.search?.inputEl?.remove();
-    }
-
-    public returnFocus(): void {
-        this.editor?.focus();
     }
 }

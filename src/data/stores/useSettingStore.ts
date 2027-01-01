@@ -28,7 +28,7 @@ interface SettingState {
     // Command getters
     getCommands: () => SlashCommand[];
     getFlattenedCommands: () => SlashCommand[];
-    getFlatValidCommands: (context?: CommandVisibilityContext) => SlashCommand[];
+    getVisibleCommands: (context?: CommandVisibilityContext) => SlashCommand[];
     findCommand: (id: string, parentId?: string) => SlashCommand | undefined;
 
     // Command actions
@@ -146,10 +146,10 @@ export const useSettingStore = create<SettingState>()(
             return CommandService.getFlattenedCommands(get().getCommands());
         },
 
-        getFlatValidCommands: (context) => {
+        getVisibleCommands: (context) => {
             const { plugin } = get();
             if (!plugin) return [];
-            return CommandService.getFlatValidCommands(plugin, get().getCommands(), context);
+            return CommandService.getVisibleCommands(plugin, get().getCommands(), context);
         },
 
         findCommand: (id, parentId) => {
@@ -307,5 +307,4 @@ export const useSettingStore = create<SettingState>()(
 export const useUpdateSettings = () => useSettingStore((state) => state.updateSettings);
 export const useCommands = () => useSettingStore((state) => state.getCommands());
 export const useFlattenedCommands = () => useSettingStore((state) => state.getFlattenedCommands());
-export const useFlatValidCommands = () => useSettingStore((state) => state.getFlatValidCommands());
 export const useFindCommand = () => useSettingStore((state) => state.findCommand);
