@@ -182,7 +182,8 @@ export function buildTree(flattenedItems: FlattenedCommandItem[]): CommandTreeIt
     const items = flattenedItems.map((item) => ({
         id: item.id,
         command: item.command,
-        children: [],
+        // Collapsed descendants are absent from the flat list used for sorting.
+        children: item.collapsed ? [...item.children] : [],
         collapsed: item.collapsed,
     }));
 

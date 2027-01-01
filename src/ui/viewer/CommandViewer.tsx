@@ -31,7 +31,6 @@ import {
     CommandViewerItem,
     CommandViewerProps,
     CommandViewerToolsBottom,
-    FlattenedCommandItem,
     flattenTree,
     getChildCount,
     getProjection,
@@ -114,40 +113,28 @@ export function CommandViewer({
     const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
     const [overId, setOverId] = useState<UniqueIdentifier | null>(null);
     const [offsetLeft, setOffsetLeft] = useState(0);
-    const [, setCurrentPosition] = useState<{
-        parentId: UniqueIdentifier | null;
-        overId: UniqueIdentifier;
-    } | null>(null);
 
-    // Create flattened version of tree for dndkit
-    const flattenedItems = useMemo(() => {
-        const flattenedTree = flattenTree(items);
-        const collapsedItems = flattenedTree.reduce<string[]>(
-            (acc, { children, collapsed, id }) =>
-                collapsed && children.length ? [...acc, id as string] : acc,
-            []
-        );
-
-        return removeChildrenOf(
-            flattenedTree,
-            activeId != null ? [activeId, ...collapsedItems] : collapsedItems
-        );
-    }, [activeId, items]);
+    const visibleItems = useMemo(() => flattenTree(items), [items]);
+    // A drag target cannot be a descendant of the item being moved.
+    const sortableItems = useMemo(
+        () => (activeId === null ? visibleItems : removeChildrenOf(visibleItems, [activeId])),
+        [activeId, visibleItems]
+    );
 
     // Calculate projection for drag operations
     const projected =
         activeId && overId
-            ? getProjection(flattenedItems, activeId, overId, offsetLeft, indentationWidth)
+            ? getProjection(sortableItems, activeId, overId, offsetLeft, indentationWidth)
             : null;
 
     // Setup dnd sensors - only pointer sensor
     const sensors = useSensors(useSensor(PointerSensor));
 
     // Get sorted IDs for SortableContext
-    const sortedIds = useMemo(() => flattenedItems.map(({ id }) => id), [flattenedItems]);
+    const sortedIds = useMemo(() => sortableItems.map(({ id }) => id), [sortableItems]);
 
     // Get active item for drag overlay
-    const activeItem = activeId ? flattenedItems.find(({ id }) => id === activeId) : null;
+    const activeItem = activeId ? sortableItems.find(({ id }) => id === activeId) : null;
 
     // Simplified accessibility announcements
     const announcements: Announcements = {
@@ -179,15 +166,6 @@ export function CommandViewer({
         setActiveId(active.id);
         setOverId(active.id);
 
-        const activeItem = flattenedItems.find(({ id }) => id === active.id);
-
-        if (activeItem) {
-            setCurrentPosition({
-                parentId: activeItem.parentId,
-                overId: active.id,
-            });
-        }
-
         viewerBody?.addClass("cmdr-dragging");
     }
 
@@ -207,16 +185,10 @@ export function CommandViewer({
 
         if (projected && over) {
             const { depth, parentId } = projected;
-            const clonedItems = JSON.parse(
-                JSON.stringify(flattenTree(items))
-            ) as FlattenedCommandItem[];
-            const overIndex = clonedItems.findIndex(({ id }) => id === over.id);
-            const activeIndex = clonedItems.findIndex(({ id }) => id === active.id);
-            const activeTreeItem = clonedItems[activeIndex];
-
-            clonedItems[activeIndex] = { ...activeTreeItem, depth, parentId };
-
-            const sortedItems = arrayMove(clonedItems, activeIndex, overIndex);
+            const overIndex = visibleItems.findIndex(({ id }) => id === over.id);
+            const activeIndex = visibleItems.findIndex(({ id }) => id === active.id);
+            const sortedItems = arrayMove(visibleItems, activeIndex, overIndex);
+            sortedItems[overIndex] = { ...sortedItems[overIndex], depth, parentId };
             const newItems = buildTree(sortedItems);
 
             setItems(newItems);
@@ -234,7 +206,6 @@ export function CommandViewer({
         setOverId(null);
         setActiveId(null);
         setOffsetLeft(0);
-        setCurrentPosition(null);
 
         viewerBody?.removeClass("cmdr-dragging");
     }
@@ -246,7 +217,9 @@ export function CommandViewer({
             : "confirm";
         if (choice === "cancel") return;
 
-        const bindings = treeItemsToCommands(removeItem(items, command.id));
+        // Another settings view may have edited the tree while confirmation was open.
+        const currentItems = commandsToTreeItems(useSettingStore.getState().getCommands());
+        const bindings = treeItemsToCommands(removeItem(currentItems, command.id));
         await updateSettings(
             choice === "never-ask" ? { bindings, confirmDeletion: false } : { bindings }
         );
@@ -275,7 +248,7 @@ export function CommandViewer({
                         onDragCancel={handleDragCancel}
                     >
                         <SortableContext items={sortedIds} strategy={verticalListSortingStrategy}>
-                            {flattenedItems.map(({ id, command, children, collapsed, depth }) => (
+                            {sortableItems.map(({ id, command, children, collapsed, depth }) => (
                                 <CommandViewerItem
                                     key={id}
                                     id={id}
