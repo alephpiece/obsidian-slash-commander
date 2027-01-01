@@ -1,6 +1,5 @@
 import { t } from "i18next";
-import { Modal, setIcon } from "obsidian";
-import { Command } from "obsidian";
+import { Command, Modal, setIcon, ToggleComponent } from "obsidian";
 
 import { ICON_LIST } from "@/data/constants/icons";
 import {
@@ -156,32 +155,27 @@ export default class BindingEditorModal extends Modal {
         const wrapper = container.createDiv({ cls: "cmdr-setting-item mod-toggle" });
         const titleContainer = wrapper.createDiv({ cls: "cmdr-setting-item-header" });
 
-        // Add label for group switch
+        const label = t("modals.bind.is_group.field");
         titleContainer.createDiv({
             cls: "cmdr-setting-item-name",
-            text: t("modals.bind.is_group.field"),
+            text: label,
         });
 
-        // Add toggle to the same line as text (as a child of titleContainer)
-        const toggleEl = titleContainer.createDiv({
-            cls: `checkbox-container ${this.isGroup ? "is-enabled" : ""}`,
-            attr: { style: "margin-left: auto;" }, // Position toggle to the right
-        });
-
-        // Handle click on toggle
-        toggleEl.addEventListener("click", () => {
-            this.isGroup = !this.isGroup;
-
-            // Update toggle appearance
-            if (this.isGroup) {
-                toggleEl.addClass("is-enabled");
-            } else {
-                toggleEl.removeClass("is-enabled");
-            }
-
-            // Update command field tip visibility
-            this.updateCommandFieldTip();
-        });
+        const hasChildren = this.isGroup && Boolean(this.existingCommand?.children?.length);
+        const toggle = new ToggleComponent(titleContainer)
+            .setValue(this.isGroup)
+            .setDisabled(hasChildren)
+            .onChange((value) => {
+                this.isGroup = value;
+                this.updateCommandFieldTip();
+            });
+        toggle.toggleEl.setAttribute("aria-label", label);
+        if (hasChildren) {
+            wrapper.createDiv({
+                cls: "setting-item-description",
+                text: t("modals.bind.is_group.move_children"),
+            });
+        }
     }
 
     private createNameField(container: HTMLElement) {

@@ -57,6 +57,7 @@ export function CommandComponent({
         if (!updated) return;
         handleUpdateCommand({
             name: updated.name,
+            isGroup: updated.isGroup,
             icon: updated.icon,
             mode: updated.mode,
             triggerMode: updated.triggerMode,
@@ -153,7 +154,7 @@ export function CommandComponent({
                         />
                     </>
                 )}
-                {isRootCommand(pair) && handleAddChild && (
+                {isCommandGroup(pair) && isRootCommand(pair) && handleAddChild && (
                     <ObsidianIcon
                         icon="list-plus"
                         className="cmdr-command-control-icon clickable-icon"

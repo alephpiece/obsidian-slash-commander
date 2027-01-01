@@ -112,6 +112,11 @@ describe("viewer tree utilities", () => {
     it("projects dragged items into nested and root positions", () => {
         const flatItems = createFlatItems();
 
+        // A regular command cannot contain items in the suggestion menu.
+        expect(getProjection(flatItems, "last", "group", 20, 20)).toMatchObject({
+            depth: 0,
+            parentId: null,
+        });
         expect(getProjection(flatItems, "last", "child", 20, 20)).toMatchObject({
             depth: 1,
             parentId: "group",

@@ -54,6 +54,7 @@
         "modals.bind.id.required": "IDは空にできません",
         "modals.bind.id.not_unique": "このIDは既に使用されています。別のIDを選択してください",
         "modals.bind.is_group.field": "グループですか？",
+        "modals.bind.is_group.move_children": "コマンドに変更するには、先に子コマンドをすべてグループの外に移動してください。",
         "modals.bind.name.field": "名前",
         "modals.bind.name.placeholder": "カスタム名を入力",
         "modals.bind.no_results": "結果が見つかりません",
