@@ -36,10 +36,6 @@ export function renderSuggestionItem(
     const row = el.createDiv("cmdr-suggest-item");
     const icon = row.createDiv("cmdr-suggest-item-icon");
     setIcon(icon, item.icon);
-    icon.style.setProperty(
-        "--icon-size",
-        showDescriptions ? "var(--icon-l) + 4px" : "var(--icon-l)"
-    );
 
     const content = row.createDiv("cmdr-suggest-content");
     const title = content.createDiv();
@@ -52,6 +48,7 @@ export function renderSuggestionItem(
         });
     }
     if (showDescriptions) {
+        icon.addClass("is-large");
         content.createDiv({ cls: "cmdr-suggest-item-description", text: command.name });
     }
 }

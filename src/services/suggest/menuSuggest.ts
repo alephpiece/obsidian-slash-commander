@@ -84,12 +84,7 @@ export class MenuSuggest {
             this.scrollArea.scrollTo(0, this.scrollArea.scrollTop + upDis);
         }
 
-        this.search.inputEl.setCssStyles({
-            top: `${top}px`,
-            left: `${left}px`,
-            position: "absolute",
-            opacity: "0",
-        });
+        this.search.inputEl.setCssStyles({ top: `${top}px`, left: `${left}px` });
 
         // Focus on the input box
         this.search.inputEl.focus();

@@ -41,8 +41,6 @@ export class SubSuggest {
         this.search.inputEl.setCssStyles({
             top: `${anchorRect.top - scrollAreaRect.top}px`,
             left: `${anchorRect.left - scrollAreaRect.left}px`,
-            position: "absolute",
-            opacity: "0",
         });
 
         // Focus on the input box

@@ -51,16 +51,9 @@ export default class Suggester<T> {
             return false;
         });
     }
-    public chooseSuggestion(evt: KeyboardEvent | MouseEvent): void {
-        if (!this.items || !this.items.length) return;
-        const currentValue = this.items[this.selectedItem];
-        if (currentValue) {
-            this.owner.selectSuggestion(currentValue, evt);
-        }
-    }
     public onSuggestionClick(event: MouseEvent, el: HTMLDivElement): void {
         event.preventDefault();
-        if (!this.suggestions || !this.suggestions.length) return;
+        if (!this.suggestions.length) return;
 
         const item = this.suggestions.indexOf(el);
         this.setSelectedItem(item, false);
@@ -68,7 +61,7 @@ export default class Suggester<T> {
     }
 
     public onSuggestionMouseover(event: MouseEvent, el: HTMLDivElement): void {
-        if (!this.suggestions || !this.suggestions.length) return;
+        if (!this.suggestions.length) return;
         const item = this.suggestions.indexOf(el);
         this.setSelectedItem(item, false);
     }
@@ -89,7 +82,6 @@ export default class Suggester<T> {
         this.setSelectedItem(0, false);
     }
     public useSelectedItem(event: MouseEvent | KeyboardEvent): void {
-        if (!this.items || !this.items.length) return;
         const currentValue = this.items[this.selectedItem];
         if (currentValue) {
             this.owner.selectSuggestion(currentValue, event);
@@ -133,9 +125,8 @@ export abstract class SuggestionModal<T> extends FuzzySuggestModal<T> {
         this.inputEl = inputEl;
         this.items = items;
 
-        this.suggestEl = createDiv("suggestion-container");
-
-        this.suggestEl.style.width = `unset`;
+        this.inputEl.addClass("cmdr-menu-input");
+        this.suggestEl = createDiv("suggestion-container cmdr-menu");
 
         this.contentEl = this.suggestEl.createDiv("suggestion");
 
@@ -169,10 +160,7 @@ export abstract class SuggestionModal<T> extends FuzzySuggestModal<T> {
     }
     public onNoSuggestion(): void {
         this.empty();
-        this.renderSuggestion(
-            null as unknown as FuzzyMatch<T>,
-            this.contentEl.createDiv("suggestion-item")
-        );
+        this.contentEl.createDiv({ cls: "suggestion-item", text: this.emptyStateText });
     }
     public open(): void {
         if (this.popper) {
@@ -192,11 +180,6 @@ export abstract class SuggestionModal<T> extends FuzzySuggestModal<T> {
                     },
                 },
             ],
-        });
-
-        this.inputEl.setCssStyles({
-            maxWidth: "0",
-            padding: "0 0 0 0",
         });
     }
 
@@ -269,12 +252,6 @@ export class MenuSuggestionModal extends SuggestionModal<SlashCommand> {
         this.text.inputEl.remove();
     }
     public renderSuggestion(result: FuzzyMatch<SlashCommand>, el: HTMLElement): void {
-        if (!result) {
-            const div = el.createDiv();
-            div.setText(this.emptyStateText);
-            return;
-        }
-
         renderSuggestionItem(el, this.plugin, result, this.currentRenderedItems);
     }
     public getItems(): SlashCommand[] {
