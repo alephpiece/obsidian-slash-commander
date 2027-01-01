@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_SETTINGS } from "@/data/constants/defaultSettings";
@@ -51,10 +51,14 @@ describe("Command confirmation", () => {
         expect(saveData).not.toHaveBeenCalled();
 
         fireEvent.click(remove);
+        const added = { id: "other", name: "New group", isGroup: true, icon: "folder" };
+        await act(() => useSettingStore.getState().addCommand(added));
+        saveData.mockClear();
+
         fireEvent.click(screen.getByText(i18n.t("modals.remove_command.never_ask")));
         await waitFor(() => expect(saveData).toHaveBeenCalledOnce());
         expect(saveData).toHaveBeenCalledWith(
-            expect.objectContaining({ bindings: [], confirmDeletion: false })
+            expect.objectContaining({ bindings: [added], confirmDeletion: false })
         );
         const row = screen
             .getByText(i18n.t("settings.ask_before_removing"))

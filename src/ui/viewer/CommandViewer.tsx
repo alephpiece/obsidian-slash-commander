@@ -217,7 +217,9 @@ export function CommandViewer({
             : "confirm";
         if (choice === "cancel") return;
 
-        const bindings = treeItemsToCommands(removeItem(items, command.id));
+        // Another settings view may have edited the tree while confirmation was open.
+        const currentItems = commandsToTreeItems(useSettingStore.getState().getCommands());
+        const bindings = treeItemsToCommands(removeItem(currentItems, command.id));
         await updateSettings(
             choice === "never-ask" ? { bindings, confirmDeletion: false } : { bindings }
         );
