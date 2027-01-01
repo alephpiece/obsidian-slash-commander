@@ -1,3 +1,4 @@
+import { t } from "i18next";
 import { type FuzzyMatch, renderMatches, setIcon } from "obsidian";
 
 import type { SlashCommand } from "@/data/models/SlashCommand";
@@ -18,14 +19,21 @@ export function renderSuggestionItem(
     el: HTMLElement,
     plugin: SlashCommanderPlugin,
     { item, match }: FuzzyMatch<SlashCommand>,
-    renderedItems: SlashCommand[]
+    renderedItems: SlashCommand[],
+    currentGroup?: SlashCommand
 ): void {
     el.empty();
+    el.removeAttribute("aria-label");
     if (isCommandGroup(item)) {
-        el.createDiv("cmdr-suggest-item").createEl("span", {
-            cls: "cmdr-suggest-group-name",
-            text: item.name,
-        });
+        const row = el.createDiv("cmdr-suggest-item");
+        const back = item === currentGroup;
+        setIcon(row.createDiv("cmdr-suggest-item-icon"), back ? "chevron-left" : item.icon);
+        row.createEl("span", { cls: "cmdr-suggest-group-name", text: item.name });
+        if (back) {
+            el.setAttribute("aria-label", t("suggest.back", { name: item.name }));
+        } else {
+            setIcon(row.createDiv("cmdr-suggest-chevron"), "chevron-right");
+        }
         return;
     }
 

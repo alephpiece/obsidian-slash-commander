@@ -1,12 +1,12 @@
 import type { EditorSuggestContext } from "obsidian";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const getFlatValidCommandsMock = vi.fn();
+const getVisibleCommandsMock = vi.fn();
 
 vi.mock("@/data/stores/useSettingStore", () => ({
     useSettingStore: {
         getState: () => ({
-            getFlatValidCommands: getFlatValidCommandsMock,
+            getVisibleCommands: getVisibleCommandsMock,
             settings: {
                 queryPattern: new RegExp("^(?<fullQuery>/(?<commandQuery>.*))", "d"),
                 triggerOnlyOnNewLine: false,
@@ -32,6 +32,7 @@ function createCommand(overrides: Partial<SlashCommand> = {}): SlashCommand {
 function createPlugin() {
     return {
         app: {
+            keymap: { pushScope: vi.fn(), popScope: vi.fn() },
             commands: {
                 commands: {
                     "test:command": { id: "test:command", name: "Test command" },
@@ -44,7 +45,7 @@ function createPlugin() {
 
 describe("SlashSuggester", () => {
     beforeEach(() => {
-        getFlatValidCommandsMock.mockReset();
+        getVisibleCommandsMock.mockReset();
     });
 
     it("detects inline slash queries and remembers the active file path", () => {
@@ -66,14 +67,14 @@ describe("SlashSuggester", () => {
             start: { ch: 6, line: 0 },
         });
 
-        getFlatValidCommandsMock.mockReturnValue([createCommand()]);
+        getVisibleCommandsMock.mockReturnValue([createCommand()]);
         suggester.getSuggestions({
             ...trigger!,
             editor: editor as any,
             file: null,
         } as any);
 
-        expect(getFlatValidCommandsMock).toHaveBeenCalledWith({
+        expect(getVisibleCommandsMock).toHaveBeenCalledWith({
             filePath: "Folder/Note.md",
             onNewLine: false,
         });
@@ -89,13 +90,17 @@ describe("SlashSuggester", () => {
         };
 
         expect(
-            suggester.onTrigger({ ch: 11, line: 0 }, matchingEditor as any, {
-                path: "Folder/Note.md",
-            } as any)
+            suggester.onTrigger(
+                { ch: 11, line: 0 },
+                matchingEditor as any,
+                {
+                    path: "Folder/Note.md",
+                } as any
+            )
         ).not.toBeNull();
         expect(suggester.onTrigger({ ch: 10, line: 0 }, nonMatchingEditor as any, null)).toBeNull();
 
-        getFlatValidCommandsMock.mockReturnValue([createCommand()]);
+        getVisibleCommandsMock.mockReturnValue([createCommand()]);
         suggester.getSuggestions({
             editor: nonMatchingEditor as any,
             end: { ch: 0, line: 0 },
@@ -104,25 +109,29 @@ describe("SlashSuggester", () => {
             start: { ch: 0, line: 0 },
         } as any);
 
-        expect(getFlatValidCommandsMock).toHaveBeenCalledWith({
+        expect(getVisibleCommandsMock).toHaveBeenCalledWith({
             filePath: null,
             onNewLine: true,
         });
     });
 
-    it("keeps the configured order when browsing and when search scores tie", () => {
-        const group = createCommand({ name: "Table tools", isGroup: true, action: undefined });
+    it("keeps commands accessible without group controls and preserves search ties", () => {
         const table = createCommand({ id: "table", name: "Table" });
         const task = createCommand({ id: "task", name: "Task" });
         const tags = createCommand({ id: "tags", name: "Tags" });
-        getFlatValidCommandsMock.mockReturnValue([group, table, task, tags]);
+        const group = createCommand({
+            name: "Table tools",
+            isGroup: true,
+            children: [table, task],
+        });
+        getVisibleCommandsMock.mockReturnValue([group, tags]);
         const suggester = new SlashSuggester(createPlugin());
         const suggestions = (query: string) =>
             suggester
                 .getSuggestions({ query, start: { ch: 0, line: 0 } } as EditorSuggestContext)
                 .map(({ item }) => item);
 
-        expect(suggestions("")).toEqual([group, table, task, tags]);
+        expect(suggestions("")).toEqual([table, task, tags]);
         expect(suggestions("ta")).toEqual([task, tags, table]);
         expect(suggestions("table")).toEqual([table]);
     });
@@ -149,29 +158,42 @@ describe("SlashSuggester", () => {
         expect(plugin.app.commands.executeCommandById).toHaveBeenCalledWith("test:open");
     });
 
-    it("does not execute command groups", () => {
+    it("browses a group without consuming the trigger and searches across groups on input", () => {
         const plugin = createPlugin();
         const suggester = new SlashSuggester(plugin);
-
+        const replaceRange = vi.fn();
+        const showSuggestions = vi.fn();
+        const setSelectedItem = vi.fn();
+        Object.assign(suggester, { showSuggestions, suggestions: { setSelectedItem } });
+        const child = createCommand({ id: "wiki", name: "Wikipedia" });
+        const group = createCommand({ isGroup: true, name: "Search", children: [child] });
+        const table = createCommand({ id: "table", name: "Table" });
+        getVisibleCommandsMock.mockReturnValue([group, table]);
         suggester.context = {
-            editor: { replaceRange: vi.fn() },
-            end: { ch: 6, line: 0 },
-            file: null,
-            query: "group",
+            editor: { replaceRange },
+            query: "",
             start: { ch: 0, line: 0 },
-        } as any;
+        } as unknown as EditorSuggestContext;
 
-        suggester.selectSuggestion({
-            item: createCommand({ action: undefined, isGroup: true }),
-            match: null,
-        } as any);
+        const results = suggester.getSuggestions(suggester.context);
+        expect(results.map(({ item }) => item)).toEqual([group, table]);
+        suggester.selectSuggestion(results[0]);
 
+        expect(replaceRange).not.toHaveBeenCalled();
         expect(plugin.app.commands.executeCommandById).not.toHaveBeenCalled();
+        expect(showSuggestions).toHaveBeenCalledWith([
+            expect.objectContaining({ item: group }),
+            expect.objectContaining({ item: child }),
+        ]);
+        expect(setSelectedItem).toHaveBeenCalledWith(1, null);
+        const matches = suggester.getSuggestions({ ...suggester.context, query: "table" });
+        expect(matches.map(({ item }) => item)).toEqual([table]);
+        expect(plugin.app.keymap.popScope).toHaveBeenCalledOnce();
     });
 
     it("renders a command synchronously for a bare slash with no fuzzy match", () => {
         const suggester = new SlashSuggester(createPlugin());
-        getFlatValidCommandsMock.mockReturnValue([createCommand()]);
+        getVisibleCommandsMock.mockReturnValue([createCommand()]);
         const [result] = suggester.getSuggestions({
             query: "",
             start: { ch: 0, line: 0 },

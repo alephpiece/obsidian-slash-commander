@@ -79,11 +79,11 @@ describe("renderSuggestionItem", () => {
         expect(render(command, [command, duplicate]).textContent).toBe("Open note");
     });
 
-    it("renders a group without a command, icon or description", () => {
+    it("shows the group icon and a navigation arrow instead of a command description", () => {
         const el = render(group);
         expect(el.querySelector(".cmdr-suggest-group-name")).toHaveTextContent("Open note");
         expect(el.querySelector(".cmdr-suggest-content")).toBeNull();
-        expect(iconCalls).toHaveLength(0);
+        expect(iconCalls.map(({ icon }) => icon)).toEqual([group.icon, "chevron-right"]);
     });
 
     it("clears the previous content when a reused row's command is unavailable", () => {

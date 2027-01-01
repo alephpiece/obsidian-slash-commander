@@ -237,13 +237,10 @@ export function getFlattenedCommands(commands: SlashCommand[]): SlashCommand[] {
 }
 
 /**
- * Returns a flattened array of valid SlashCommands
- * For group commands, their children will be placed right after them.
- *
- * Visibility is applied recursively. A group is returned only when the group
- * itself is visible and at least one child remains visible.
+ * Keep the visible command tree so browsing and searching use the same rules.
+ * Only expose a group when at least one of its children is available.
  */
-export function getFlatValidCommands(
+export function getVisibleCommands(
     plugin: SlashCommanderPlugin,
     commands: SlashCommand[],
     context: CommandVisibilityContext = {}
@@ -262,7 +259,7 @@ export function getFlatValidCommands(
                 const visibleChildren = collectVisibleCommands(cmd.children ?? []);
 
                 if (visibleChildren.length > 0) {
-                    result.push(cmd, ...visibleChildren);
+                    result.push({ ...cmd, children: visibleChildren });
                 }
 
                 continue;

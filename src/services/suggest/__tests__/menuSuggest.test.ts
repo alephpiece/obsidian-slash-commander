@@ -46,10 +46,6 @@ function createModal(commands: SlashCommand[]) {
     };
 }
 
-function getRenderedItems(modal: MenuSuggestionModal): SlashCommand[] {
-    return (modal as unknown as { currentRenderedItems: SlashCommand[] }).currentRenderedItems;
-}
-
 describe("MenuSuggestionModal", () => {
     beforeEach(() => {
         noticeMessages.length = 0;
@@ -78,23 +74,32 @@ describe("MenuSuggestionModal", () => {
         });
         const note = createCommand({ id: "test:note", name: "Open note" });
         const open = createCommand({ id: "test:open", name: "Open" });
-        const { modal } = createModal([group, note, open]);
+        const { input, modal } = createModal([group, note, open]);
         modal.limit = 1;
 
         expect(modal.getSuggestions("open").map(({ item }) => item)).toEqual([open, note]);
-        expect(getRenderedItems(modal)).toEqual([open]);
+        input.setValue("open");
+        modal.onInputChanged();
+        expect(modal.suggester.items.map(({ item }) => item)).toEqual([open]);
+        modal.close();
     });
 
-    it("executes selected commands and ignores groups", () => {
-        const command = createCommand({ action: "plugin-one:open" });
-        const group = createCommand({ action: undefined, isGroup: true });
-        const { modal, plugin } = createModal([command, group]);
+    it("returns to the selected group without closing the menu or running a command", () => {
+        const first = createCommand({ name: "First" });
+        const child = createCommand({ name: "Child" });
+        const group = createCommand({ isGroup: true, name: "Group", children: [child] });
+        const { input, modal, plugin } = createModal([first, group]);
+        modal.onInputChanged();
+        const results = modal.suggester.items;
 
-        modal.onChooseItem(command);
-        modal.onChooseItem(group);
+        modal.selectSuggestion(results[1]);
+        expect(modal.contentEl.querySelector(".is-selected")?.textContent).toBe("Child");
+        modal.selectSuggestion(modal.suggester.items[0]);
 
-        expect(plugin.app.commands.executeCommandById).toHaveBeenCalledOnce();
-        expect(plugin.app.commands.executeCommandById).toHaveBeenCalledWith("plugin-one:open");
+        expect(modal.contentEl.querySelector(".is-selected")?.textContent).toBe("Group");
+        expect(input.inputEl.isConnected).toBe(true);
+        expect(plugin.app.commands.executeCommandById).not.toHaveBeenCalled();
+        modal.close();
     });
 
     it("shows an invalid-command notice for commands without actions", () => {

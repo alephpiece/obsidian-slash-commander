@@ -54,6 +54,10 @@ function createElementWithOptions<K extends keyof HTMLElementTagNameMap>(
 function installDomHelpers(): void {
     const proto = HTMLElement.prototype as any;
 
+    proto.scrollIntoView ??= function scrollIntoView(): void {
+        // jsdom has no layout.
+    };
+
     proto.addClass ??= function addClass(...classes: string[]) {
         this.classList.add(...classes.flatMap((cls) => cls.split(/\s+/).filter(Boolean)));
     };

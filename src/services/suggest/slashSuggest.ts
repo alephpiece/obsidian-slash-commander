@@ -13,14 +13,27 @@ import {
 import { SlashCommand } from "@/data/models/SlashCommand";
 import { useSettingStore } from "@/data/stores/useSettingStore";
 import SlashCommanderPlugin from "@/main";
-import { isCommandGroup } from "@/services/command";
-import { matchCommands, type SlashCommandMatch } from "@/services/search";
+import { getFlattenedCommands, isCommandGroup } from "@/services/command";
+import type { SlashCommandMatch } from "@/services/search";
 import { renderSuggestionItem } from "@/ui/suggest/renderSuggestionItem";
+
+import { CommandMenu } from "./commandMenu";
 
 export class SlashSuggester extends EditorSuggest<FuzzyMatch<SlashCommand>> {
     private plugin: SlashCommanderPlugin;
     private currentFilePath: string | null = null;
-    private currentRenderedItems: SlashCommand[] = [];
+
+    // These two EditorSuggest controls are undocumented. Fall back to flat
+    // browsing when the host cannot refresh the list and restore selection.
+    declare private showSuggestions: (results: FuzzyMatch<SlashCommand>[]) => void;
+    declare private suggestions: {
+        setSelectedItem(index: number, event: KeyboardEvent | MouseEvent | null): void;
+    };
+
+    private readonly menu = new CommandMenu(this, (results, index) => {
+        this.showSuggestions(results);
+        this.suggestions.setSelectedItem(index, null);
+    });
 
     public constructor(plugin: SlashCommanderPlugin) {
         super(plugin.app);
@@ -65,32 +78,41 @@ export class SlashSuggester extends EditorSuggest<FuzzyMatch<SlashCommand>> {
     }
 
     public getSuggestions(context: EditorSuggestContext): FuzzyMatch<SlashCommand>[] {
-        const validCommands = useSettingStore.getState().getFlatValidCommands({
+        let commands = useSettingStore.getState().getVisibleCommands({
             filePath: context.file?.path ?? this.currentFilePath,
             onNewLine: context.start.ch === 0,
         });
-        const results = matchCommands(validCommands, context.query);
-        this.currentRenderedItems = results.slice(0, this.limit).map(({ item }) => item);
-        return results;
+        const canNavigate =
+            typeof this.showSuggestions === "function" &&
+            typeof this.suggestions?.setSelectedItem === "function";
+        if (!context.query && !canNavigate) {
+            commands = getFlattenedCommands(commands).filter((item) => !isCommandGroup(item));
+        }
+        return this.menu.getSuggestions(commands, context.query);
     }
 
     public selectSuggestion(result: FuzzyMatch<SlashCommand>): void {
-        // Delete the trigger and command query.
-        this.context?.editor.replaceRange("", this.context.start, this.context.end);
-
-        // If a group is selected, do nothing. Otherwise, execute the command.
-        if (!isCommandGroup(result.item)) {
-            if (result.item.action) {
-                this.plugin.app.commands.executeCommandById(result.item.action);
-            } else {
-                new Notice(t("suggest.invalid_command"));
-            }
+        const { item } = result;
+        if (isCommandGroup(item)) {
+            this.menu.navigate(item);
+            return;
         }
 
+        this.context?.editor.replaceRange("", this.context.start, this.context.end);
+        if (item.action) {
+            this.plugin.app.commands.executeCommandById(item.action);
+        } else {
+            new Notice(t("suggest.invalid_command"));
+        }
         this.close();
     }
 
+    public close(): void {
+        this.menu.reset();
+        super.close();
+    }
+
     public renderSuggestion(result: FuzzyMatch<SlashCommand>, el: HTMLElement): void {
-        renderSuggestionItem(el, this.plugin, result, this.currentRenderedItems);
+        renderSuggestionItem(el, this.plugin, result, this.menu.renderedItems, this.menu.group);
     }
 }

@@ -518,9 +518,14 @@ input.cmdr-menu-input[type="text"] {
         flex: 1 1 auto;
         overflow: hidden;
         text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: var(--font-medium);
+    }
+
+    .cmdr-suggest-chevron {
+        display: flex;
         color: var(--text-muted);
-        font-weight: bold;
-        font-size: small;
+        --icon-size: var(--icon-s);
     }
 }
 
