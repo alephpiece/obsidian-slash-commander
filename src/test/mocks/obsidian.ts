@@ -347,7 +347,8 @@ export function prepareFuzzySearch(query: string): (text: string) => FuzzyMatch<
 
         return {
             matches: [[start, start + query.length]],
-            score: 0,
+            // Give the tests distinct scores and ties without reproducing Obsidian's scoring.
+            score: -text.length,
         };
     };
 }
