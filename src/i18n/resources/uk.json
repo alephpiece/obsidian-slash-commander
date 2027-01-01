@@ -92,6 +92,7 @@
         "settings.show_sources": "Джерело команд",
         "standalone.menu.open": "Відкрити окреме меню",
         "suggest.back": "Вийти з групи «{{name}}»",
+        "suggest.back_label": "Назад",
         "suggest.no_matches": "Збігів не знайдено",
         "suggest.invalid_command": "Невірна команда",
         "triggers.command.detail": "Введіть ці символи, щоб відкрити меню команд. Якщо залишити всі тригери порожніми, меню можна буде відкрити лише вручну.",

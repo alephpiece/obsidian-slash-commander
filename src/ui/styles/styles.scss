@@ -490,12 +490,18 @@ input.cmdr-menu-input[type="text"] {
 }
 
 .suggestion-item > .cmdr-suggest-item {
+    --cmdr-icon-column: calc(var(--icon-l) + 2px);
     display: grid;
-    grid-template-columns: var(--icon-l) minmax(0, 1fr);
+    grid-template-columns: var(--cmdr-icon-column) minmax(0, 1fr);
     column-gap: 0.65em;
     align-items: center;
     max-width: 25em;
     margin: 0 auto;
+
+    &:has(.cmdr-suggest-item-description) .cmdr-suggest-item-icon {
+        --icon-size: var(--cmdr-icon-column);
+        grid-row: 1 / span 2;
+    }
 
     .cmdr-suggest-content {
         overflow-wrap: anywhere;
@@ -531,10 +537,41 @@ input.cmdr-menu-input[type="text"] {
         display: flex;
         color: var(--text-muted);
     }
+
+    &.cmdr-suggest-back {
+        grid-template-columns: auto auto minmax(0, 1fr);
+        column-gap: var(--size-4-1);
+        font-size: var(--font-ui-small);
+        white-space: nowrap;
+
+        .cmdr-suggest-item-icon {
+            --icon-size: var(--icon-m);
+        }
+
+        .cmdr-suggest-group-name {
+            margin-inline-start: 0.8em;
+            text-align: end;
+            line-height: 1.4;
+            color: var(--text-muted);
+        }
+    }
 }
 
 .suggestion:has(.cmdr-suggest-item-description) .cmdr-suggest-group-name {
     line-height: 1.6;
+}
+
+.suggestion-item:has(> .cmdr-suggest-back) {
+    position: relative;
+    margin-block-end: var(--size-2-3);
+
+    &::after {
+        content: "";
+        position: absolute;
+        inset: auto var(--size-4-1) -4px;
+        height: var(--border-width);
+        background-color: var(--background-modifier-border);
+    }
 }
 
 .cmdr-standalone-menu {

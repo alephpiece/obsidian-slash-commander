@@ -1,7 +1,7 @@
 import { type App, type FuzzyMatch, Scope } from "obsidian";
 
 import type { SlashCommand } from "@/data/models/SlashCommand";
-import { getFlattenedCommands } from "@/services/command";
+import { getFlattenedCommands, isCommandGroup } from "@/services/command";
 import { matchCommands } from "@/services/search";
 
 type Suggestion = FuzzyMatch<SlashCommand>;
@@ -14,13 +14,25 @@ export class CommandMenu {
 
     public constructor(
         private readonly owner: { app: App; scope: Scope; limit: number },
+        getSelectedItem: () => SlashCommand | undefined,
         private readonly refresh: (suggestions: Suggestion[], index: number) => void
     ) {
-        this.groupScope = new Scope(owner.scope);
-        this.groupScope.register([], "Escape", () => {
-            if (this.group) this.navigate(this.group);
+        // Leave cursor movement alone unless the selected row opens a group.
+        owner.scope.register([], "ArrowRight", (event) => {
+            const item = getSelectedItem();
+            if (event.isComposing || !item || item === this.group || !isCommandGroup(item)) return;
+            this.navigate(item);
             return false;
         });
+
+        this.groupScope = new Scope(owner.scope);
+        for (const key of ["ArrowLeft", "Escape"]) {
+            this.groupScope.register([], key, (event) => {
+                if (event.isComposing || !this.group) return;
+                this.navigate(this.group);
+                return false;
+            });
+        }
     }
 
     public get group(): SlashCommand | undefined {

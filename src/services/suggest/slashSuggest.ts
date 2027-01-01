@@ -23,17 +23,22 @@ export class SlashSuggester extends EditorSuggest<FuzzyMatch<SlashCommand>> {
     private plugin: SlashCommanderPlugin;
     private currentFilePath: string | null = null;
 
-    // These two EditorSuggest controls are undocumented. Fall back to flat
-    // browsing when the host cannot refresh the list and restore selection.
+    // These EditorSuggest controls are undocumented. Reading the selection
+    // is only needed for ArrowRight. Enter and clicks work without it.
     declare private showSuggestions: (results: FuzzyMatch<SlashCommand>[]) => void;
     declare private suggestions: {
+        getSelectedValue?(): FuzzyMatch<SlashCommand> | null;
         setSelectedItem(index: number, event: KeyboardEvent | MouseEvent | null): void;
     };
 
-    private readonly menu = new CommandMenu(this, (results, index) => {
-        this.showSuggestions(results);
-        this.suggestions.setSelectedItem(index, null);
-    });
+    private readonly menu = new CommandMenu(
+        this,
+        () => this.suggestions?.getSelectedValue?.()?.item,
+        (results, index) => {
+            this.showSuggestions(results);
+            this.suggestions.setSelectedItem(index, null);
+        }
+    );
 
     public constructor(plugin: SlashCommanderPlugin) {
         super(plugin.app);

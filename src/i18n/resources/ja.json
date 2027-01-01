@@ -92,6 +92,7 @@
         "settings.show_sources": "コマンドの出典を表示",
         "standalone.menu.open": "スタンドアロンメニューを開く",
         "suggest.back": "「{{name}}」から戻る",
+        "suggest.back_label": "戻る",
         "suggest.no_matches": "一致するコマンドが見つかりません",
         "suggest.invalid_command": "無効なコマンド",
         "triggers.command.detail": "ここで指定した文字を入力するとコマンドメニューが開きます。すべてのトリガーを空にすると、手動でのみ開けます。",

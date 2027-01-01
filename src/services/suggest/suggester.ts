@@ -211,11 +211,15 @@ export abstract class SuggestionModal<T> extends FuzzySuggestModal<T> {
 }
 
 export class MenuSuggestionModal extends SuggestionModal<SlashCommand> {
-    private readonly menu = new CommandMenu(this, (results, index) => {
-        this.suggester.setSuggestions(results);
-        this.suggester.setSelectedItem(index, true);
-        void this.popper?.update();
-    });
+    private readonly menu = new CommandMenu(
+        this,
+        () => this.suggester.items[this.suggester.selectedItem]?.item,
+        (results, index) => {
+            this.suggester.setSuggestions(results);
+            this.suggester.setSelectedItem(index, true);
+            void this.popper?.update();
+        }
+    );
 
     public constructor(
         public plugin: SlashCommanderPlugin,

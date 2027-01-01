@@ -34,12 +34,13 @@ export function renderSuggestionItem(
         const row = el.createDiv("cmdr-suggest-item");
         const back = item === currentGroup;
         setIcon(row.createDiv("cmdr-suggest-item-icon"), back ? "chevron-left" : item.icon);
-        row.createEl("span", { cls: "cmdr-suggest-group-name", text: item.name });
         if (back) {
             el.setAttribute("aria-label", t("suggest.back", { name: item.name }));
-        } else {
-            setIcon(row.createDiv("cmdr-suggest-chevron"), "chevron-right");
+            row.addClass("cmdr-suggest-back");
+            row.createEl("span", { text: t("suggest.back_label") });
         }
+        row.createEl("span", { cls: "cmdr-suggest-group-name", text: item.name });
+        if (!back) setIcon(row.createDiv("cmdr-suggest-chevron"), "chevron-right");
         return;
     }
 

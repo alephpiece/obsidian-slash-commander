@@ -92,6 +92,7 @@
         "settings.show_sources": "显示命令来源",
         "standalone.menu.open": "打开独立菜单",
         "suggest.back": "从“{{name}}”返回上一级",
+        "suggest.back_label": "返回",
         "suggest.no_matches": "没有匹配的命令",
         "suggest.invalid_command": "无效的命令",
         "triggers.command.detail": "输入这些字符可打开命令菜单。所有触发符留空时，菜单只能手动打开。",

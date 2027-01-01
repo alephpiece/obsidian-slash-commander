@@ -253,6 +253,7 @@ export class FuzzySuggestModal<T> extends SuggestModal<T> {
 export class EditorSuggest<T> {
     public context: EditorSuggestContext | null = null;
     public limit = 100;
+    public scope = new Scope();
 
     public constructor(public app: any) {}
 
