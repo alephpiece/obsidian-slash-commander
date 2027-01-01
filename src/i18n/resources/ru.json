@@ -81,6 +81,7 @@
         "settings.newline_only.detail": "Показывать команды только для триггеров в начале новых строк. Отключите для настройки отдельных команд.",
         "settings.newline_only": "Только новая строка",
         "settings.open": "Открыть настройки",
+        "settings.save_failed": "Не удалось сохранить изменения в Slash Commander.",
         "settings.show_descriptions.detail": "Всегда показывать описания команд в подсказках редактора.",
         "settings.show_descriptions": "Показывать описания команд",
         "settings.show_sources.detail": "Показывать источники команд в подсказках редактора при дублировании имён.",

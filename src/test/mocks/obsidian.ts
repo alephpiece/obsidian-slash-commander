@@ -174,16 +174,22 @@ export class PluginSettingTab {
 }
 
 export class Modal {
+    public containerEl = document.createElement("div");
+    public titleEl = document.createElement("div");
     public contentEl = document.createElement("div");
 
-    public constructor(public app: any) {}
+    public constructor(public app: any) {
+        this.containerEl.append(this.titleEl, this.contentEl);
+    }
 
     public open(): void {
+        document.body.appendChild(this.containerEl);
         this.onOpen();
     }
 
     public close(): void {
         this.onClose();
+        this.containerEl.remove();
     }
 
     public onOpen(): void {

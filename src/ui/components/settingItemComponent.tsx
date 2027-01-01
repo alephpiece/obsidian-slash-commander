@@ -1,5 +1,4 @@
 import type { ChangeEvent, ReactElement, ReactNode } from "react";
-import { useState } from "react";
 
 interface BaseComponentProps {
     children: ReactNode;
@@ -33,15 +32,12 @@ interface SettingProps<T> {
 }
 
 export function ToggleComponent(props: SettingProps<boolean>): ReactElement {
-    const [state, setState] = useState(props.value);
-
     return (
         <BaseComponent name={props.name} description={props.description} className="mod-toggle">
             <div
-                className={`checkbox-container ${state ? "is-enabled" : ""}`}
+                className={`checkbox-container ${props.value ? "is-enabled" : ""}`}
                 onClick={(): void => {
-                    setState(!state);
-                    props.changeHandler(state);
+                    props.changeHandler(!props.value);
                 }}
             />
         </BaseComponent>

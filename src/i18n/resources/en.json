@@ -81,6 +81,7 @@
         "settings.newline_only.detail": "Show commands only for triggers starting newlines. Turn this off to enable per-command settings.",
         "settings.newline_only": "Only on new line",
         "settings.open": "Open settings",
+        "settings.save_failed": "Slash Commander couldn't save your changes.",
         "settings.show_descriptions.detail": "Always show command descriptions in editor suggestions.",
         "settings.show_descriptions": "Show command descriptions",
         "settings.show_sources.detail": "Show command sources in editor suggestions for duplicated command names.",
