@@ -20,8 +20,8 @@ import { isCommandGroup } from "../command";
 
 export default class Suggester<T> {
     public owner: SuggestModal<T>;
-    public items: T[];
-    public suggestions: HTMLDivElement[];
+    public items: T[] = [];
+    public suggestions: HTMLDivElement[] = [];
     public selectedItem: number;
     public containerEl: HTMLElement;
     public constructor(owner: SuggestModal<T>, containerEl: HTMLElement, scope: Scope) {
@@ -73,7 +73,7 @@ export default class Suggester<T> {
         this.setSelectedItem(item, false);
     }
     public empty(): void {
-        this.containerEl.empty();
+        this.setSuggestions([]);
     }
     public setSuggestions(items: T[]): void {
         this.containerEl.empty();
@@ -99,6 +99,10 @@ export default class Suggester<T> {
         return ((value % size) + size) % size;
     }
     public setSelectedItem(index: number, scroll: boolean): void {
+        if (!this.suggestions.length) {
+            this.selectedItem = 0;
+            return;
+        }
         const nIndex = this.wrap(index, this.suggestions.length);
         const prev = this.suggestions[this.selectedItem];
         const next = this.suggestions[nIndex];
@@ -117,7 +121,7 @@ export default class Suggester<T> {
 export abstract class SuggestionModal<T> extends FuzzySuggestModal<T> {
     public items: T[] = [];
     public suggestions: HTMLDivElement[];
-    public popper: PopperInstance;
+    public popper?: PopperInstance;
     public scope: Scope = new Scope();
     public suggester: Suggester<FuzzyMatch<T>>;
     public suggestEl: HTMLDivElement;
@@ -171,7 +175,11 @@ export abstract class SuggestionModal<T> extends FuzzySuggestModal<T> {
         );
     }
     public open(): void {
-        (<any>this.app).keymap.pushScope(this.scope);
+        if (this.popper) {
+            void this.popper.update();
+            return;
+        }
+        this.app.keymap.pushScope(this.scope);
 
         document.body.appendChild(this.suggestEl);
         this.popper = createPopper(this.inputEl, this.suggestEl, {
@@ -193,11 +201,11 @@ export abstract class SuggestionModal<T> extends FuzzySuggestModal<T> {
     }
 
     public close(): void {
-        (<any>this.app).keymap.popScope(this.scope);
-
-        this.suggester.setSuggestions([]);
+        this.empty();
         if (this.popper) {
+            this.app.keymap.popScope(this.scope);
             this.popper.destroy();
+            this.popper = undefined;
         }
 
         this.suggestEl.detach();

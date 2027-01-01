@@ -115,11 +115,55 @@ describe("MenuSuggestionModal", () => {
         const command = createCommand();
         const { input, modal, plugin } = createModal([command]);
 
+        modal.open();
         modal.selectSuggestion({ item: command, match: null } as any);
 
         expect(plugin.app.commands.executeCommandById).toHaveBeenCalledWith("plugin-one:open");
         expect(plugin.app.keymap.popScope).toHaveBeenCalledOnce();
         expect(input.inputEl.isConnected).toBe(false);
+    });
+
+    it("discards the selection while the menu shows no matches", () => {
+        const { input, modal, plugin } = createModal([createCommand()]);
+        modal.open();
+        input.inputEl.dispatchEvent(new Event("focus"));
+        input.setValue("no-such-command");
+        input.inputEl.dispatchEvent(new Event("input"));
+
+        expect(modal.contentEl.textContent).toBe("suggest.no_matches");
+        modal.suggester.useSelectedItem(new KeyboardEvent("keydown", { key: "Enter" }));
+        modal.suggester.useSelectedItem(new KeyboardEvent("keydown", { key: "Tab" }));
+        expect(plugin.app.commands.executeCommandById).not.toHaveBeenCalled();
+        modal.suggester.setSelectedItem(1, true);
+
+        input.setValue("open");
+        input.inputEl.dispatchEvent(new Event("input"));
+        expect(modal.contentEl.querySelector(".is-selected")?.textContent).toBe("Open note");
+        modal.suggester.useSelectedItem(new KeyboardEvent("keydown", { key: "Enter" }));
+        expect(plugin.app.commands.executeCommandById).toHaveBeenCalledOnce();
+    });
+
+    it("uses one keyboard scope and popper per open menu", () => {
+        const { input, modal, plugin } = createModal([createCommand()]);
+        modal.open();
+        const popper = modal.popper!;
+        const destroy = vi.spyOn(popper, "destroy");
+        input.inputEl.dispatchEvent(new Event("focus"));
+        input.setValue("open");
+        input.inputEl.dispatchEvent(new Event("input"));
+        expect(plugin.app.keymap.pushScope).toHaveBeenCalledOnce();
+        expect(modal.popper).toBe(popper);
+
+        modal.close();
+        input.inputEl.dispatchEvent(new Event("blur"));
+        expect(destroy).toHaveBeenCalledOnce();
+        expect(plugin.app.keymap.popScope).toHaveBeenCalledOnce();
+
+        modal.open();
+        expect(modal.popper).not.toBe(popper);
+        modal.close();
+        expect(plugin.app.keymap.pushScope).toHaveBeenCalledTimes(2);
+        expect(plugin.app.keymap.popScope).toHaveBeenCalledTimes(2);
     });
 
     it("applies changed settings to new results without updating discarded rows", async () => {
