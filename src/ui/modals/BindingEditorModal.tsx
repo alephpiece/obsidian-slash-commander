@@ -1,6 +1,5 @@
 import { t } from "i18next";
-import { Modal, setIcon } from "obsidian";
-import { Command } from "obsidian";
+import { Command, Modal, setIcon, ToggleComponent } from "obsidian";
 
 import { ICON_LIST } from "@/data/constants/icons";
 import {
@@ -26,16 +25,13 @@ export default class BindingEditorModal extends Modal {
 
     private isGroup = false;
     private name = "";
-    private id = "";
-    private generated_id = "";
+    private id: string;
     private action: string | undefined = undefined;
     private selectedIcon = "";
     private triggerMode: TriggerMode = "anywhere";
     private deviceMode: DeviceMode = "any";
     private includePathPatterns = "";
     private excludePathPatterns = "";
-
-    private originalId: string = "";
 
     private errors: { [key: string]: string } = {};
 
@@ -50,13 +46,11 @@ export default class BindingEditorModal extends Modal {
 
         this.commands = Object.values(plugin.app.commands.commands);
 
-        this.generated_id = generateUniqueId();
+        this.id = existingCommand?.id ?? generateUniqueId();
 
         // If editing an existing command, initialize with its values
         if (existingCommand) {
             this.name = existingCommand.name;
-            this.originalId = existingCommand.id;
-            this.id = existingCommand.id || this.generated_id;
             this.action = existingCommand.action;
             this.selectedIcon = existingCommand.icon;
             this.triggerMode = existingCommand.triggerMode || "anywhere";
@@ -156,32 +150,27 @@ export default class BindingEditorModal extends Modal {
         const wrapper = container.createDiv({ cls: "cmdr-setting-item mod-toggle" });
         const titleContainer = wrapper.createDiv({ cls: "cmdr-setting-item-header" });
 
-        // Add label for group switch
+        const label = t("modals.bind.is_group.field");
         titleContainer.createDiv({
             cls: "cmdr-setting-item-name",
-            text: t("modals.bind.is_group.field"),
+            text: label,
         });
 
-        // Add toggle to the same line as text (as a child of titleContainer)
-        const toggleEl = titleContainer.createDiv({
-            cls: `checkbox-container ${this.isGroup ? "is-enabled" : ""}`,
-            attr: { style: "margin-left: auto;" }, // Position toggle to the right
-        });
-
-        // Handle click on toggle
-        toggleEl.addEventListener("click", () => {
-            this.isGroup = !this.isGroup;
-
-            // Update toggle appearance
-            if (this.isGroup) {
-                toggleEl.addClass("is-enabled");
-            } else {
-                toggleEl.removeClass("is-enabled");
-            }
-
-            // Update command field tip visibility
-            this.updateCommandFieldTip();
-        });
+        const hasChildren = this.isGroup && Boolean(this.existingCommand?.children?.length);
+        const toggle = new ToggleComponent(titleContainer)
+            .setValue(this.isGroup)
+            .setDisabled(hasChildren)
+            .onChange((value) => {
+                this.isGroup = value;
+                this.updateCommandFieldTip();
+            });
+        toggle.toggleEl.setAttribute("aria-label", label);
+        if (hasChildren) {
+            wrapper.createDiv({
+                cls: "setting-item-description",
+                text: t("modals.bind.is_group.move_children"),
+            });
+        }
     }
 
     private createNameField(container: HTMLElement) {
@@ -222,31 +211,33 @@ export default class BindingEditorModal extends Modal {
 
         const infoIcon = titleWithIcon.createDiv({ cls: "cmdr-icon" });
         setIcon(infoIcon, "lucide-info");
-        infoIcon.setAttribute("aria-label", t("modals.bind.id.help"));
+        infoIcon.setAttribute(
+            "aria-label",
+            t(this.existingCommand ? "modals.bind.id.readonly" : "modals.bind.id.help")
+        );
         infoIcon.addClass("has-tooltip");
 
         const input = wrapper.createEl("input", {
             type: "text",
             cls: "cmdr-input",
-            placeholder: this.generated_id,
+            attr: { "aria-label": "ID" },
         });
 
-        input.addEventListener("input", (e) => {
-            this.id = (e.target as HTMLInputElement).value;
-            this.clearError("id", wrapper);
+        if (this.existingCommand) {
+            input.value = this.id;
+            input.readOnly = true;
+            return;
+        }
 
-            // If ID is not empty, check uniqueness
-            if (this.id) {
-                const settingStore = useSettingStore.getState();
-                if (!settingStore.isIdUnique(this.id)) {
-                    this.setError("id", t("modals.bind.id.not_unique"), wrapper);
-                }
+        const generatedId = this.id;
+        input.placeholder = generatedId;
+        input.addEventListener("input", () => {
+            this.id = input.value.trim() || generatedId;
+            this.clearError("id", wrapper);
+            if (!useSettingStore.getState().isIdUnique(this.id)) {
+                this.setError("id", t("modals.bind.id.not_unique"), wrapper);
             }
         });
-
-        if (!this.id) {
-            this.id = this.generated_id;
-        }
 
         // Error container
         wrapper.createDiv({ cls: "cmdr-setting-error" });
@@ -663,26 +654,16 @@ export default class BindingEditorModal extends Modal {
         this.clearAllErrors();
         let isValid = true;
 
-        // Validate ID
-        if (!this.id) {
+        if (!this.existingCommand && !useSettingStore.getState().isIdUnique(this.id)) {
             const idWrapper = this.contentEl.querySelectorAll(
                 ".cmdr-setting-item"
             )[2] as HTMLElement;
-            this.setError("id", t("modals.bind.id.required"), idWrapper);
+            this.setError("id", t("modals.bind.id.not_unique"), idWrapper);
             isValid = false;
-        } else {
-            const idWrapper = this.contentEl.querySelectorAll(
-                ".cmdr-setting-item"
-            )[2] as HTMLElement;
-            const settingStore = useSettingStore.getState();
-            if (this.id !== this.originalId && !settingStore.isIdUnique(this.id)) {
-                this.setError("id", t("modals.bind.id.not_unique"), idWrapper);
-                isValid = false;
-            }
         }
 
         // Validate command (not required for command groups)
-        if (!this.isGroup && !this.action) {
+        if (!this.isGroup && !this.action?.trim()) {
             const commandWrapper = this.contentEl.querySelectorAll(
                 ".cmdr-setting-item"
             )[3] as HTMLElement;
@@ -708,20 +689,15 @@ export default class BindingEditorModal extends Modal {
             return;
         }
 
-        const name = this.name || (this.action ?? "New Group");
-
-        // Use action to store Obsidian command ID
         const commandAction = this.action ?? "";
-
-        // Ensure there's a unique ID, use generated ID as fallback
-        if (!this.id || this.id.trim() === "") {
-            this.id = this.generated_id;
-        }
+        const name = this.name.trim()
+            ? this.name
+            : commandAction.trim() || t("modals.bind.name.default_group");
 
         const newCommand: SlashCommand = {
-            id: this.id, // Use unique identifier
+            id: this.id,
             icon: this.selectedIcon,
-            name: name,
+            name,
             action: commandAction, // Store Obsidian command ID
             mode: this.deviceMode,
             triggerMode: this.triggerMode,

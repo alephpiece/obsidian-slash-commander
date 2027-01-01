@@ -66,18 +66,10 @@ export function getProjection(
     const previousItem = newItems[overItemIndex - 1];
     const nextItem = newItems[overItemIndex + 1];
     const dragDepth = getDragDepth(dragOffset, indentationWidth);
-    const projectedDepth = activeItem.depth + dragDepth;
-    const maxDepth = getMaxDepth({
-        previousItem,
-    });
-    const minDepth = getMinDepth({ nextItem });
-    let depth = projectedDepth;
-
-    if (projectedDepth >= maxDepth) {
-        depth = maxDepth;
-    } else if (projectedDepth < minDepth) {
-        depth = minDepth;
-    }
+    // The suggestion menu only descends into groups.
+    const maxDepth = previousItem ? previousItem.depth + (previousItem.command.isGroup ? 1 : 0) : 0;
+    const minDepth = nextItem?.depth ?? 0;
+    const depth = Math.min(maxDepth, Math.max(minDepth, activeItem.depth + dragDepth));
 
     return { depth, maxDepth, minDepth, parentId: getParentId() };
 
@@ -121,28 +113,6 @@ export function getProjection(
 
         return findParentWithDepth(parent, depth);
     }
-}
-
-/**
- * Get maximum allowed depth based on previous item
- */
-function getMaxDepth({ previousItem }: { previousItem?: FlattenedCommandItem }) {
-    if (!previousItem) {
-        return 0;
-    }
-
-    return previousItem.depth + 1;
-}
-
-/**
- * Get minimum allowed depth based on next item
- */
-function getMinDepth({ nextItem }: { nextItem?: FlattenedCommandItem }) {
-    if (!nextItem) {
-        return 0;
-    }
-
-    return nextItem.depth;
 }
 
 /**

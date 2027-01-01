@@ -117,7 +117,7 @@ export function CommandViewer({
 
     // Calculate projection for drag operations
     const projected =
-        activeId && overId
+        activeId && overId && (activeId !== overId || offsetLeft !== 0)
             ? getProjection(sortableItems, activeId, overId, offsetLeft, indentationWidth)
             : null;
 
