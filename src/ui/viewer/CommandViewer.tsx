@@ -16,7 +16,7 @@ import {
 } from "@dnd-kit/core";
 import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
@@ -27,7 +27,6 @@ import { reportSaveError } from "@/ui/reportSaveError";
 import {
     buildTree,
     commandsToTreeItems,
-    CommandTreeItems,
     CommandViewerItem,
     CommandViewerProps,
     CommandViewerToolsBottom,
@@ -36,7 +35,6 @@ import {
     getProjection,
     removeChildrenOf,
     removeItem,
-    setProperty,
     treeItemsToCommands,
 } from "@/ui/viewer";
 
@@ -81,28 +79,11 @@ export function CommandViewer({
     const commands = useCommands();
     const updateSettings = useUpdateSettings();
 
-    // Convert SlashCommand array to dndkit-compatible tree structure
-    const commandItems = useMemo(() => commandsToTreeItems(commands), [commands]);
-    const [itemsState, setItemsState] = useState(() => ({
-        commands,
-        items: commandItems,
-    }));
-
-    let items = itemsState.items;
-
-    if (itemsState.commands !== commands) {
-        items = commandItems;
-        setItemsState({ commands, items });
-    }
-
-    const setItems = useCallback(
-        (value: CommandTreeItems | ((currentItems: CommandTreeItems) => CommandTreeItems)) => {
-            setItemsState((current) => ({
-                ...current,
-                items: typeof value === "function" ? value(current.items) : value,
-            }));
-        },
-        []
+    // Bindings are shared, but each open viewer keeps its own collapsed groups.
+    const [collapsedIds, setCollapsedIds] = useState(() => new Set<UniqueIdentifier>());
+    const items = useMemo(
+        () => commandsToTreeItems(commands, collapsedIds),
+        [commands, collapsedIds]
     );
 
     // The settings can be shown in a popout window, so use the document this viewer is in
@@ -152,15 +133,6 @@ export function CommandViewer({
         },
     };
 
-    // Save changes to command store
-    const saveChangesToStore = useCallback(
-        async (newItems: CommandTreeItems) => {
-            const newCommands = treeItemsToCommands(newItems);
-            await updateSettings({ bindings: newCommands });
-        },
-        [updateSettings]
-    );
-
     // Handle drag start
     function handleDragStart({ active }: DragStartEvent) {
         setActiveId(active.id);
@@ -189,10 +161,8 @@ export function CommandViewer({
             const activeIndex = visibleItems.findIndex(({ id }) => id === active.id);
             const sortedItems = arrayMove(visibleItems, activeIndex, overIndex);
             sortedItems[overIndex] = { ...sortedItems[overIndex], depth, parentId };
-            const newItems = buildTree(sortedItems);
-
-            setItems(newItems);
-            await saveChangesToStore(newItems);
+            const bindings = treeItemsToCommands(buildTree(sortedItems));
+            await updateSettings({ bindings });
         }
     }
 
@@ -227,7 +197,12 @@ export function CommandViewer({
 
     // Handle item collapse
     function handleCollapse(id: UniqueIdentifier) {
-        setItems((items) => setProperty(items, id, "collapsed", (value) => !value));
+        setCollapsedIds((current) => {
+            const next = new Set(current);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+        });
     }
 
     return (

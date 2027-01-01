@@ -52,6 +52,22 @@ describe("Command viewer", () => {
         expect(saveData.mock.calls[0][0]).toMatchObject({ bindings: [{ name: "新分组" }] });
     });
 
+    it("keeps a group collapsed when another view edits its child", async () => {
+        const { plugin } = setup();
+        const { addCommand, updateCommand } = useSettingStore.getState();
+        await addCommand({ id: "child", parentId: "test", name: "Child", icon: "file" });
+        render(<CommandViewer plugin={plugin} />);
+
+        fireEvent.click(screen.getByRole("button", { name: i18n.t("bindings.group.collapse") }));
+        await act(async () => {
+            await updateCommand("child", { name: "Updated child" });
+        });
+        expect(screen.queryByText("Updated child")).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: i18n.t("bindings.group.expand") }));
+        expect(screen.getByText("Updated child")).toBeInTheDocument();
+    });
+
     it("cleans up on cancel and saves a removal and its preference together", async () => {
         const { plugin, saveData } = setup();
         render(<CommandViewer plugin={plugin} />);

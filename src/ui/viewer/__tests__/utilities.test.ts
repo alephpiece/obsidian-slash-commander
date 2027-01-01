@@ -12,7 +12,6 @@ import {
     getProjection,
     removeChildrenOf,
     removeItem,
-    setProperty,
     treeItemsToCommands,
 } from "../utilities";
 
@@ -96,11 +95,10 @@ describe("viewer tree utilities", () => {
             "last",
         ]);
 
-        const collapsed = setProperty(tree, "group", "collapsed", () => true);
-
-        const visible = flattenTree(collapsed);
+        tree[1].collapsed = true;
+        const visible = flattenTree(tree);
         expect(visible.map((item) => item.id)).toEqual(["first", "group", "last"]);
-        expect(buildTree(visible)).toEqual(collapsed);
+        expect(buildTree(visible)).toEqual(tree);
     });
 
     it("rebuilds a tree from flattened items", () => {
@@ -141,14 +139,6 @@ describe("viewer tree utilities", () => {
             "group",
             "last",
         ]);
-    });
-
-    it("sets nested item properties immutably", () => {
-        const tree = createTree();
-        const updated = setProperty(tree, "child", "collapsed", () => true);
-
-        expect(findItemDeep(updated, "child")?.collapsed).toBe(true);
-        expect(findItemDeep(tree, "child")?.collapsed).toBe(false);
     });
 
     it("counts descendants and removes collapsed children from flattened items", () => {
