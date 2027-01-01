@@ -57,8 +57,8 @@ export default function SettingTabComponent({ plugin }: SettingTabProps): ReactE
                     value={settings.mainTrigger}
                     name={t("triggers.command.title")}
                     description={t("triggers.command.detail")}
-                    changeHandler={async (value): Promise<void> => {
-                        await updateSettings({
+                    changeHandler={(value): void => {
+                        void updateSettings({
                             mainTrigger: value,
                         });
                     }}
@@ -67,8 +67,8 @@ export default function SettingTabComponent({ plugin }: SettingTabProps): ReactE
                     name={t("triggers.more.title")}
                     description={t("triggers.more.detail")}
                     value={settings.useExtraTriggers}
-                    changeHandler={async (value): Promise<void> => {
-                        await updateSettings({
+                    changeHandler={(value): void => {
+                        void updateSettings({
                             useExtraTriggers: !value,
                         });
                     }}
@@ -78,8 +78,8 @@ export default function SettingTabComponent({ plugin }: SettingTabProps): ReactE
                     name={t("settings.newline_only")}
                     description={t("settings.newline_only.detail")}
                     value={settings.triggerOnlyOnNewLine}
-                    changeHandler={async (value): Promise<void> => {
-                        await updateSettings({
+                    changeHandler={(value): void => {
+                        void updateSettings({
                             triggerOnlyOnNewLine: !value,
                         });
                     }}
@@ -88,8 +88,8 @@ export default function SettingTabComponent({ plugin }: SettingTabProps): ReactE
                     name={t("settings.show_descriptions")}
                     description={t("settings.show_descriptions.detail")}
                     value={settings.showDescriptions}
-                    changeHandler={async (value): Promise<void> => {
-                        await updateSettings({
+                    changeHandler={(value): void => {
+                        void updateSettings({
                             showDescriptions: !value,
                         });
                     }}
@@ -98,8 +98,8 @@ export default function SettingTabComponent({ plugin }: SettingTabProps): ReactE
                     name={t("settings.show_sources")}
                     description={t("settings.show_sources.detail")}
                     value={settings.showSourcesForDuplicates}
-                    changeHandler={async (value): Promise<void> => {
-                        await updateSettings({
+                    changeHandler={(value): void => {
+                        void updateSettings({
                             showSourcesForDuplicates: !value,
                         });
                     }}
@@ -108,8 +108,8 @@ export default function SettingTabComponent({ plugin }: SettingTabProps): ReactE
                     name={t("settings.ask_before_removing")}
                     description={t("settings.ask_before_removing.detail")}
                     value={settings.confirmDeletion}
-                    changeHandler={async (value): Promise<void> => {
-                        await updateSettings({
+                    changeHandler={(value): void => {
+                        void updateSettings({
                             confirmDeletion: !value,
                         });
                     }}

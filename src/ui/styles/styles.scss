@@ -75,6 +75,11 @@
     width: 80vw;
 }
 
+/* Keep confirmations above the settings modal */
+.modal-container.cmdr-confirm-modal {
+    z-index: 99;
+}
+
 .cmdr-editable {
     display: inline-block;
 
@@ -873,6 +878,10 @@
     .cmdr-setting-title-with-icon {
         display: flex;
         align-items: center;
+
+        .cmdr-icon {
+            padding-left: 4px;
+        }
     }
 
     .cmdr-path-visibility-setting {
@@ -982,6 +991,10 @@
 }
 
 /* SortableCommandTree styles */
+body.cmdr-dragging {
+    cursor: grabbing;
+}
+
 .cmdr-sortable-item {
     display: flex;
     align-items: center;

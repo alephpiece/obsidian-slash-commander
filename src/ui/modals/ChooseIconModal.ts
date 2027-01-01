@@ -39,7 +39,8 @@ export default class ChooseIconModal extends FuzzySuggestModal<string> {
         this.open();
         return new Promise((resolve, reject) => {
             this.onChooseItem = (item): void => resolve(item);
-            this.onClose = (): number => window.setTimeout(() => reject("No Icon selected"), 0);
+            this.onClose = (): number =>
+                window.setTimeout(() => reject(new Error("No icon selected")), 0);
         });
     }
 

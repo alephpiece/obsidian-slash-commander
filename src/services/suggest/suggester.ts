@@ -174,9 +174,9 @@ export abstract class SuggestionModal<T> extends FuzzySuggestModal<T> {
         );
     }
     public open(): void {
-        (<any>this.app).keymap.pushScope(this.scope);
+        this.app.keymap.pushScope(this.scope);
 
-        document.body.appendChild(this.suggestEl);
+        this.inputEl.ownerDocument.body.appendChild(this.suggestEl);
         this.popper = createPopper(this.inputEl, this.suggestEl, {
             placement: "bottom-start",
             modifiers: [
@@ -196,7 +196,7 @@ export abstract class SuggestionModal<T> extends FuzzySuggestModal<T> {
     }
 
     public close(): void {
-        (<any>this.app).keymap.popScope(this.scope);
+        this.app.keymap.popScope(this.scope);
 
         this.suggester.setSuggestions([]);
         if (this.popper) {

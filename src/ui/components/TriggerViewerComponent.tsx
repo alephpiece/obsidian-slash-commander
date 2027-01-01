@@ -55,7 +55,9 @@ export default function TriggerViewer({ children }: TriggerViewerProps): ReactEl
                 type="button"
                 className="cmdr-trigger-add"
                 aria-label={t("common.add")}
-                onClick={handleAddTrigger}
+                onClick={(): void => {
+                    void handleAddTrigger();
+                }}
             >
                 {t("common.add")}
             </button>

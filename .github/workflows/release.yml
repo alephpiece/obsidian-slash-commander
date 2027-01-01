@@ -5,6 +5,11 @@ on:
     tags:
     - '[0-9]*.[0-9]*.[0-9]*'
 
+permissions:
+  contents: write # create the release
+  id-token: write # sign the attestation
+  attestations: write # store the attestation
+
 env:
   PLUGIN_NAME: slash-commander
 
@@ -45,6 +50,15 @@ jobs:
         cp main.js manifest.json styles.css README.md ${{ env.PLUGIN_NAME }}
         zip -r ${{ github.event.repository.name }}-${{ github.ref_name }}.zip ${{ env.PLUGIN_NAME }}
         echo "tag=${{ github.ref_name }}" >> $GITHUB_OUTPUT
+
+    # Lets users and the community directory verify that these files were built by this workflow
+    - name: Attest release files
+      uses: actions/attest@v4
+      with:
+        subject-path: |
+          main.js
+          manifest.json
+          styles.css
 
     - name: Create Release
       uses: softprops/action-gh-release@v3

@@ -1,7 +1,7 @@
 /// <reference types="vitest" />
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
-import builtins from "builtin-modules";
+import { builtinModules } from "module";
 import { resolve } from "path";
 import { defineConfig } from "vite";
 
@@ -36,7 +36,7 @@ const external = [
     "@codemirror/text",
     "@codemirror/tooltip",
     "@codemirror/view",
-    ...builtins,
+    ...builtinModules,
 ];
 
 export default defineConfig({

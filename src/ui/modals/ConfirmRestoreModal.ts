@@ -22,9 +22,9 @@ export default class ConfirmRestoreModal extends Modal {
         this.onRestoreCallback = onRestore;
     }
 
-    public async onOpen(): Promise<void> {
+    public onOpen(): void {
         this.titleEl.innerText = t("modals.viewer.restore_default.title");
-        this.containerEl.style.zIndex = "99";
+        this.containerEl.addClass("cmdr-confirm-modal");
         this.root = createRoot(this.contentEl);
         this.root.render(
             createElement(ConfirmRestoreComponent, {
@@ -35,19 +35,20 @@ export default class ConfirmRestoreModal extends Modal {
                 onCancel: () => {
                     this.restore = false;
                     this.close();
-                }
+                },
             })
         );
     }
 
     public async didChooseRestore(): Promise<boolean> {
         this.open();
-        return new Promise((resolve) => {
-            this.onClose = async (): Promise<void> => {
-                if (this.restore && this.onRestoreCallback) {
-                    await this.onRestoreCallback();
-                }
-                resolve(this.restore);
+        return new Promise((resolve, reject) => {
+            this.onClose = (): void => {
+                const restored =
+                    this.restore && this.onRestoreCallback
+                        ? this.onRestoreCallback()
+                        : Promise.resolve();
+                restored.then(() => resolve(this.restore), reject);
             };
         });
     }

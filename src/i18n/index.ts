@@ -16,7 +16,7 @@ const resources = {
     "zh-CN": zhCN,
 };
 
-i18n.use(initReactI18next).init({
+void i18n.use(initReactI18next).init({
     lng: moment.locale(),
     fallbackLng: "en",
     resources,
