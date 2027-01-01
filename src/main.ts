@@ -62,7 +62,6 @@ export default class SlashCommanderPlugin extends Plugin {
     }
 
     public onunload(): void {
-        document.head.querySelector("style#cmdr")?.remove();
         this.menuSuggest?.close();
 
         // Clean up Zustand store subscription

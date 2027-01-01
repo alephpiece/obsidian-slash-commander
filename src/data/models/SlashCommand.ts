@@ -1,5 +1,7 @@
-export type DeviceMode = "any" | "desktop" | "mobile" | string;
-export type TriggerMode = "anywhere" | "newline" | "inline" | string;
+// `string & {}` accepts any string while keeping the known values in autocompletion
+/** A known device mode, or the app ID of the one device to show the command on. */
+export type DeviceMode = "any" | "desktop" | "mobile" | (string & {});
+export type TriggerMode = "anywhere" | "newline" | "inline" | (string & {});
 
 /**
  * Optional command visibility rules.

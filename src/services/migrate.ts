@@ -9,15 +9,24 @@ import { cloneSlashCommandTree } from "@/data/utils/slashCommand";
 import { generateUniqueId } from "./command";
 
 /**
+ * Settings as read from disk: any field may be missing, and the arrays are not
+ * trusted until they have been checked.
+ */
+export type StoredSettings = Omit<Partial<CommanderSettings>, "extraTriggers" | "bindings"> & {
+    extraTriggers?: unknown;
+    bindings?: unknown;
+};
+
+/**
  * Migrate and update settings data to current version
  * Handles both data structure changes and configuration updates
  */
 export async function migrateSettings(
-    loadedData: any,
+    loadedData: StoredSettings | null | undefined,
     saveCallback: (settings: CommanderSettings) => Promise<void>
 ): Promise<CommanderSettings> {
     // Start with loaded data or empty object
-    const data = loadedData || {};
+    const data: StoredSettings = loadedData || {};
 
     // Initialize version if not present
     if (!data.version) data.version = 1;
@@ -29,10 +38,10 @@ export async function migrateSettings(
 
     new Notice(`SlashCommander: detected data version ${data.version}`);
 
-    let migratedData = { ...data };
+    let migratedData: StoredSettings = { ...data };
 
     // Version 1 to 2 migration
-    if (migratedData.version < 2) {
+    if (data.version < 2) {
         new Notice("SlashCommander: migrating data to version 2");
         migratedData = await migrateDataToV2(migratedData);
         new Notice("SlashCommander: data migrated");
@@ -44,15 +53,15 @@ export async function migrateSettings(
     // }
 
     // Ensure all current fields are present with appropriate defaults
-    migratedData = ensureAllFieldsPresent(migratedData);
+    const settings = ensureAllFieldsPresent(migratedData);
 
     // Update version to current
-    migratedData.version = DATA_VERSION;
+    settings.version = DATA_VERSION;
 
     // Save migrated data
-    await saveCallback(migratedData);
+    await saveCallback(settings);
 
-    return migratedData;
+    return settings;
 }
 
 /**
@@ -60,7 +69,7 @@ export async function migrateSettings(
  * Only adds missing fields, never overwrites existing user values
  * Handles field migrations and type conversions
  */
-export function ensureAllFieldsPresent(data: any): CommanderSettings {
+export function ensureAllFieldsPresent(data: StoredSettings): CommanderSettings {
     const result: CommanderSettings = {
         version: data.version ?? DATA_VERSION,
         confirmDeletion: data.confirmDeletion ?? DEFAULT_SETTINGS.confirmDeletion,
@@ -70,14 +79,14 @@ export function ensureAllFieldsPresent(data: any): CommanderSettings {
         debug: data.debug ?? DEFAULT_SETTINGS.debug,
         mainTrigger: data.mainTrigger ?? DEFAULT_SETTINGS.mainTrigger,
         extraTriggers: Array.isArray(data.extraTriggers)
-            ? data.extraTriggers
+            ? (data.extraTriggers as string[])
             : DEFAULT_SETTINGS.extraTriggers,
         useExtraTriggers: data.useExtraTriggers ?? DEFAULT_SETTINGS.useExtraTriggers,
         triggerOnlyOnNewLine: data.triggerOnlyOnNewLine ?? DEFAULT_SETTINGS.triggerOnlyOnNewLine,
         // queryPattern will be rebuilt later, so use a placeholder
         queryPattern: DEFAULT_SETTINGS.queryPattern,
         bindings: Array.isArray(data.bindings)
-            ? data.bindings
+            ? (data.bindings as SlashCommand[])
             : cloneSlashCommandTree(DEFAULT_SETTINGS.bindings),
     };
 
@@ -98,8 +107,13 @@ export function ensureAllFieldsPresent(data: any): CommanderSettings {
  * Migrate data to version 2
  * Handles command structure changes and ID conflicts
  */
-export async function migrateDataToV2(data: any): Promise<any> {
-    const migratedData = { ...data };
+export async function migrateDataToV2(
+    data: StoredSettings
+): Promise<StoredSettings & { bindings?: SlashCommand[] }> {
+    const migratedData = {
+        ...data,
+        bindings: Array.isArray(data.bindings) ? (data.bindings as SlashCommand[]) : undefined,
+    };
 
     // Handle command bindings migration
     if (migratedData.bindings && migratedData.bindings.length > 0) {

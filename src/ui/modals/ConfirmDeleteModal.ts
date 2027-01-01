@@ -23,9 +23,9 @@ export default class ConfirmDeleteModal extends Modal {
         this.onRemove = onRemove;
     }
 
-    public async onOpen(): Promise<void> {
+    public onOpen(): void {
         this.titleEl.innerText = t("modals.remove_command.title");
-        this.containerEl.style.zIndex = "99";
+        this.containerEl.addClass("cmdr-confirm-modal");
         this.root = createRoot(this.contentEl);
         this.root.render(
             createElement(ConfirmDeleteComponent, {

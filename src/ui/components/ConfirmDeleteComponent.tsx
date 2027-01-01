@@ -22,6 +22,15 @@ export function ConfirmDeleteComponent({ modal, command }: ConfirmDeleteProps): 
     const settings = useSettings();
     const updateSettings = useUpdateSettings();
 
+    const handleNeverAsk = async (): Promise<void> => {
+        await updateSettings({
+            confirmDeletion: false,
+        });
+
+        modal.setRemove(true);
+        modal.close();
+    };
+
     return (
         <>
             <p>
@@ -33,13 +42,8 @@ export function ConfirmDeleteComponent({ modal, command }: ConfirmDeleteProps): 
                 {settings.confirmDeletion && (
                     <button
                         className="mod-warning"
-                        onClick={async (): Promise<void> => {
-                            await updateSettings({
-                                confirmDeletion: false,
-                            });
-
-                            modal.setRemove(true);
-                            modal.close();
+                        onClick={(): void => {
+                            void handleNeverAsk();
                         }}
                     >
                         {t("modals.remove_command.never_ask")}

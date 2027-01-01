@@ -7,6 +7,7 @@ import {
     DragOverEvent,
     DragOverlay,
     DragStartEvent,
+    DropAnimation,
     MeasuringStrategy,
     PointerSensor,
     UniqueIdentifier,
@@ -45,8 +46,8 @@ const measuring = {
 };
 
 // Drop animation configuration
-const dropAnimationConfig = {
-    keyframes({ transform }: any) {
+const dropAnimationConfig: DropAnimation = {
+    keyframes({ transform }) {
         return [
             { opacity: 1, transform: CSS.Transform.toString(transform.initial) },
             {
@@ -102,6 +103,10 @@ export function CommandViewer({
         []
     );
 
+    // The settings can be shown in a popout window, so use the document this viewer is in
+    const [viewerEl, setViewerEl] = useState<HTMLDivElement | null>(null);
+    const viewerBody = viewerEl?.ownerDocument.body;
+
     // Track active drag state
     const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
     const [overId, setOverId] = useState<UniqueIdentifier | null>(null);
@@ -122,7 +127,7 @@ export function CommandViewer({
 
         return removeChildrenOf(
             flattenedTree,
-            activeId != null ? [activeId as string, ...collapsedItems] : collapsedItems
+            activeId != null ? [activeId, ...collapsedItems] : collapsedItems
         );
     }, [activeId, items]);
 
@@ -180,7 +185,7 @@ export function CommandViewer({
             });
         }
 
-        document.body.style.setProperty("cursor", "grabbing");
+        viewerBody?.addClass("cmdr-dragging");
     }
 
     // Handle drag move (horizontal position for nesting)
@@ -199,9 +204,9 @@ export function CommandViewer({
 
         if (projected && over) {
             const { depth, parentId } = projected;
-            const clonedItems: FlattenedCommandItem[] = JSON.parse(
+            const clonedItems = JSON.parse(
                 JSON.stringify(flattenTree(items))
-            );
+            ) as FlattenedCommandItem[];
             const overIndex = clonedItems.findIndex(({ id }) => id === over.id);
             const activeIndex = clonedItems.findIndex(({ id }) => id === active.id);
             const activeTreeItem = clonedItems[activeIndex];
@@ -228,7 +233,7 @@ export function CommandViewer({
         setOffsetLeft(0);
         setCurrentPosition(null);
 
-        document.body.style.setProperty("cursor", "");
+        viewerBody?.removeClass("cmdr-dragging");
     }
 
     // Handle item remove
@@ -244,7 +249,7 @@ export function CommandViewer({
     }
 
     return (
-        <div className="cmdr-command-viewer">
+        <div ref={setViewerEl} className="cmdr-command-viewer">
             {commands && commands.length > 0 ? (
                 <div className="cmdr-commands-list" data-container-type="root">
                     <DndContext
@@ -255,7 +260,9 @@ export function CommandViewer({
                         onDragStart={handleDragStart}
                         onDragMove={handleDragMove}
                         onDragOver={handleDragOver}
-                        onDragEnd={handleDragEnd}
+                        onDragEnd={(event): void => {
+                            void handleDragEnd(event);
+                        }}
                         onDragCancel={handleDragCancel}
                     >
                         <SortableContext items={sortedIds} strategy={verticalListSortingStrategy}>
@@ -273,26 +280,33 @@ export function CommandViewer({
                                             ? () => handleCollapse(id)
                                             : undefined
                                     }
-                                    onRemove={removable ? () => handleRemove(id) : undefined}
+                                    onRemove={
+                                        removable
+                                            ? (): void => {
+                                                  void handleRemove(id);
+                                              }
+                                            : undefined
+                                    }
                                     plugin={plugin}
                                 />
                             ))}
-                            {createPortal(
-                                <DragOverlay dropAnimation={dropAnimationConfig}>
-                                    {activeId && activeItem ? (
-                                        <CommandViewerItem
-                                            id={activeId}
-                                            command={activeItem.command}
-                                            depth={activeItem.depth}
-                                            clone
-                                            childCount={getChildCount(items, activeId) + 1}
-                                            indentationWidth={indentationWidth}
-                                            plugin={plugin}
-                                        />
-                                    ) : null}
-                                </DragOverlay>,
-                                document.body
-                            )}
+                            {viewerBody &&
+                                createPortal(
+                                    <DragOverlay dropAnimation={dropAnimationConfig}>
+                                        {activeId && activeItem ? (
+                                            <CommandViewerItem
+                                                id={activeId}
+                                                command={activeItem.command}
+                                                depth={activeItem.depth}
+                                                clone
+                                                childCount={getChildCount(items, activeId) + 1}
+                                                indentationWidth={indentationWidth}
+                                                plugin={plugin}
+                                            />
+                                        ) : null}
+                                    </DragOverlay>,
+                                    viewerBody
+                                )}
                         </SortableContext>
                     </DndContext>
                 </div>

@@ -22,17 +22,21 @@ export function CommandViewerToolsBottom(): ReactElement {
         }
     };
 
+    const handleAddCommand = async (): Promise<void> => {
+        if (plugin) {
+            const command = await new BindingEditorModal(plugin).awaitSelection();
+            if (command) {
+                await addCommand(command);
+            }
+        }
+    };
+
     return (
         <div className="cmdr-viewer-tools-bottom">
             <button
                 className="mod-cta"
-                onClick={async (): Promise<void> => {
-                    if (plugin) {
-                        const command = await new BindingEditorModal(plugin).awaitSelection();
-                        if (command) {
-                            await addCommand(command);
-                        }
-                    }
+                onClick={(): void => {
+                    void handleAddCommand();
                 }}
             >
                 {t("bindings.add")}
@@ -42,7 +46,9 @@ export function CommandViewerToolsBottom(): ReactElement {
                 icon="rotate-ccw"
                 size="var(--icon-m)"
                 aria-label={t("bindings.restore_default")}
-                onClick={handleRestoreDefault}
+                onClick={(): void => {
+                    void handleRestoreDefault();
+                }}
             />
         </div>
     );
@@ -65,6 +71,15 @@ export function CommandViewerToolsBar(): ReactElement {
         }
     };
 
+    const handleAddCommand = async (): Promise<void> => {
+        if (plugin) {
+            const command = await new BindingEditorModal(plugin).awaitSelection();
+            if (command) {
+                await addCommand(command);
+            }
+        }
+    };
+
     return (
         <div className="cmdr-viewer-tools-bar">
             <ObsidianIcon
@@ -72,13 +87,8 @@ export function CommandViewerToolsBar(): ReactElement {
                 icon="plus-circle"
                 size="var(--icon-m)"
                 aria-label={t("bindings.add")}
-                onClick={async (): Promise<void> => {
-                    if (plugin) {
-                        const command = await new BindingEditorModal(plugin).awaitSelection();
-                        if (command) {
-                            await addCommand(command);
-                        }
-                    }
+                onClick={(): void => {
+                    void handleAddCommand();
                 }}
             />
             <ObsidianIcon
@@ -86,7 +96,9 @@ export function CommandViewerToolsBar(): ReactElement {
                 icon="rotate-ccw"
                 size="var(--icon-m)"
                 aria-label={t("bindings.restore_default")}
-                onClick={handleRestoreDefault}
+                onClick={(): void => {
+                    void handleRestoreDefault();
+                }}
             />
         </div>
     );

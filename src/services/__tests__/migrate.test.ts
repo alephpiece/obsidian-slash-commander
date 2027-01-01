@@ -21,7 +21,7 @@ function createLegacyCommand(overrides: Partial<SlashCommand> = {}): SlashComman
         icon: "terminal",
         name: "Legacy command",
         ...overrides,
-    } as SlashCommand;
+    };
 }
 
 describe("ensureAllFieldsPresent", () => {
@@ -144,12 +144,12 @@ describe("migrateDataToV2", () => {
             ],
         });
 
-        expect(migrated.bindings[0]).toMatchObject({
+        expect(migrated.bindings?.[0]).toMatchObject({
             id: "legacy:group",
             action: "legacy:group",
             isGroup: true,
         });
-        expect(migrated.bindings[0].children[0]).toMatchObject({
+        expect(migrated.bindings?.[0].children?.[0]).toMatchObject({
             id: "legacy:child",
             action: "legacy:child",
             isGroup: false,
@@ -172,9 +172,9 @@ describe("migrateDataToV2", () => {
             ],
         });
 
-        expect(migrated.bindings[0].id).toBe("generated:root");
-        expect(migrated.bindings[1].children[0].id).toBe("generated:child");
-        expect(migrated.bindings[0].action).toBe("legacy:duplicate");
-        expect(migrated.bindings[1].children[0].action).toBe("legacy:duplicate");
+        expect(migrated.bindings?.[0].id).toBe("generated:root");
+        expect(migrated.bindings?.[1].children?.[0].id).toBe("generated:child");
+        expect(migrated.bindings?.[0].action).toBe("legacy:duplicate");
+        expect(migrated.bindings?.[1].children?.[0].action).toBe("legacy:duplicate");
     });
 });
