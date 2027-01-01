@@ -89,7 +89,7 @@
         "standalone.menu.open": "スタンドアロンメニューを開く",
         "suggest.no_matches": "一致するコマンドが見つかりません",
         "suggest.invalid_command": "無効なコマンド",
-        "triggers.command.detail": "スラッシュコマンドをトリガーする文字",
+        "triggers.command.detail": "ここで指定した文字を入力するとコマンドメニューが開きます。すべてのトリガーを空にすると、手動でのみ開けます。",
         "triggers.command.title": "コマンドトリガー",
         "triggers.conflict.detail": "トリガーを変更するか該当プラグインを無効化し、設定タブを再読み込みしてください。",
         "triggers.conflict.title": "コマンドトリガーが 'Slash commands' プラグインと競合しています。",

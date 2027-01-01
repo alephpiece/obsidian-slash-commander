@@ -89,7 +89,7 @@
         "standalone.menu.open": "Open standalone menu",
         "suggest.no_matches": "No matches found",
         "suggest.invalid_command": "Invalid command",
-        "triggers.command.detail": "Characters to trigger slash commands.",
+        "triggers.command.detail": "Type these characters to open the command menu. Clear all triggers to turn off automatic suggestions.",
         "triggers.command.title": "Command trigger",
         "triggers.conflict.detail": "Please modify your triggers or disable the above plugin, and then reload this setting tab to dismiss this warning.",
         "triggers.conflict.title": "One of the command triggers conflicts with the 'Slash commands' plugin.",
