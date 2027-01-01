@@ -7,10 +7,9 @@ import type { CommanderSettings } from "@/data/models/Settings";
 import { useSettingStore } from "@/data/stores/useSettingStore";
 import type SlashCommanderPlugin from "@/main";
 import { isTriggerInConflicts } from "@/services/utils";
-import { SettingCollapserWithTools } from "@/ui/components/SettingHeaders";
 import TriggerViewer from "@/ui/components/TriggerViewerComponent";
 import { reportSaveError } from "@/ui/reportSaveError";
-import { CommandViewer, CommandViewerToolsBar } from "@/ui/viewer";
+import { Bindings } from "@/ui/viewer/Bindings";
 
 export interface SettingsRow extends SettingDefinitionRender {
     render: (setting: Setting) => () => void;
@@ -50,6 +49,7 @@ function toggle(key: ToggleKey): SettingsRow["render"] {
     return (setting) => {
         let unsubscribe: () => void;
         setting.addToggle((control) => {
+            control.toggleEl.setAttribute("aria-label", setting.nameEl.textContent);
             unsubscribe = bindControl(key, control);
         });
         return () => unsubscribe();
@@ -89,6 +89,7 @@ export function getSettingsRows(plugin: SlashCommanderPlugin): SettingsRow[] {
             render: (setting) => {
                 let unsubscribe: () => void;
                 setting.addText((control) => {
+                    control.inputEl.setAttribute("aria-label", setting.nameEl.textContent);
                     unsubscribe = bindControl("mainTrigger", control);
                 });
                 return () => unsubscribe();
@@ -140,16 +141,7 @@ export function getSettingsRows(plugin: SlashCommanderPlugin): SettingsRow[] {
         {
             name: t("bindings.title"),
             aliases: [t("bindings.add"), t("bindings.edit"), t("bindings.restore_default")],
-            render: (setting) =>
-                renderEditor(
-                    setting,
-                    <SettingCollapserWithTools
-                        title={t("bindings.title")}
-                        tools={<CommandViewerToolsBar />}
-                    >
-                        <CommandViewer plugin={plugin} />
-                    </SettingCollapserWithTools>
-                ),
+            render: (setting) => renderEditor(setting, <Bindings plugin={plugin} />),
         },
     ];
 }

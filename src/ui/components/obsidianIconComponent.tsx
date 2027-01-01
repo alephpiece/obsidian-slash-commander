@@ -1,24 +1,24 @@
 import { setIcon } from "obsidian";
-import type { ComponentProps } from "react";
-import { useLayoutEffect, useRef } from "react";
+import { type HTMLAttributes, useCallback } from "react";
 
-interface ObsidianIconProps extends ComponentProps<"div"> {
+interface ObsidianIconProps extends HTMLAttributes<HTMLElement> {
     icon: string;
     size?: string;
 }
 
 export default function ObsidianIcon({ icon, size, ...props }: ObsidianIconProps) {
-    const iconEl = useRef<HTMLDivElement>(null);
+    const renderIcon = useCallback(
+        (el: HTMLElement | null) => {
+            if (!el) return;
+            setIcon(el, icon);
+            if (size) el.style.setProperty("--icon-size", size);
+        },
+        [icon, size]
+    );
 
-    useLayoutEffect(() => {
-        if (!iconEl.current) return;
-
-        setIcon(iconEl.current, icon);
-
-        if (size) {
-            iconEl.current.style.setProperty("--icon-size", size);
-        }
-    }, [icon, size]);
-
-    return <div ref={iconEl} {...props} />;
+    return props.onClick ? (
+        <button type="button" ref={renderIcon} {...props} />
+    ) : (
+        <span ref={renderIcon} {...props} />
+    );
 }

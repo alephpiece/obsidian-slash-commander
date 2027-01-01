@@ -33,6 +33,7 @@ export default function TriggerViewer(): ReactElement {
                 {triggers.map((trigger, index) => (
                     <div key={`trigger-${index}`} className="cmdr-trigger-pill">
                         <input
+                            aria-label={`${t("triggers.extra.title")} ${index + 1}`}
                             value={trigger}
                             style={{ width: `${Math.max(trigger.length + 2, 8)}ch` }}
                             onChange={(e: ChangeEvent<HTMLInputElement>): void => {

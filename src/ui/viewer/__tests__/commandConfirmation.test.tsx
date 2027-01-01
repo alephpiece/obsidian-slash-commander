@@ -38,7 +38,7 @@ describe("Command confirmation", () => {
     it("cleans up on cancel and saves a removal and its preference together", async () => {
         const { plugin, saveData } = setup();
         render(<CommandViewer plugin={plugin} />);
-        const remove = screen.getByLabelText(i18n.t("common.delete"));
+        const remove = screen.getByRole("button", { name: i18n.t("common.delete") });
         fireEvent.click(remove);
         const content = screen.getByText(
             i18n.t("modals.remove_command.detail_group")
@@ -65,7 +65,7 @@ describe("Command confirmation", () => {
         saveData.mockRejectedValueOnce(new Error("Write failed"));
         render(<CommandViewerToolsBottom />);
 
-        fireEvent.click(screen.getByLabelText(i18n.t("bindings.restore_default")));
+        fireEvent.click(screen.getByRole("button", { name: i18n.t("bindings.restore_default") }));
         fireEvent.click(screen.getByText(i18n.t("common.ok")));
         await waitFor(() => expect(noticeMessages).toEqual([i18n.t("settings.save_failed")]));
     });

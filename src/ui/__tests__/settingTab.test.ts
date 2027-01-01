@@ -18,6 +18,7 @@ function fakeToggle() {
     let checked = false;
     let change: (value: boolean) => void;
     const toggle = {
+        toggleEl: document.createElement("label"),
         getValue: () => checked,
         setValue(value: boolean) {
             checked = value;
@@ -27,7 +28,10 @@ function fakeToggle() {
             change = handler;
         },
     };
-    const setting = { addToggle: (add: (control: typeof toggle) => void) => add(toggle) };
+    const setting = {
+        nameEl: document.createElement("div"),
+        addToggle: (add: (control: typeof toggle) => void) => add(toggle),
+    };
     return { ...toggle, setting: setting as unknown as Setting };
 }
 
