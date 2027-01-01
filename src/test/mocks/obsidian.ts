@@ -350,3 +350,17 @@ export function setIcon(element: HTMLElement, icon: string): void {
     iconCalls.push({ element, icon });
     element.dataset.icon = icon;
 }
+
+export function renderMatches(
+    el: HTMLElement,
+    text: string,
+    matches: [number, number][] | null
+): void {
+    let cursor = 0;
+    for (const [start, end] of matches ?? []) {
+        el.append(text.slice(cursor, start));
+        el.createEl("span", { cls: "suggestion-highlight", text: text.slice(start, end) });
+        cursor = end;
+    }
+    el.append(text.slice(cursor));
+}

@@ -11,20 +11,17 @@ import {
     SuggestModal,
     TextComponent,
 } from "obsidian";
-import { createElement } from "react";
 
 import { SlashCommand } from "@/data/models/SlashCommand";
 import SlashCommanderPlugin from "@/main";
 import { renderSuggestionItem } from "@/ui/suggest/renderSuggestionItem";
-import SuggestedCommand from "@/ui/suggest/SuggestedCommand";
-import SuggestedGroup from "@/ui/suggest/SuggestedGroup";
 
 import { isCommandGroup } from "../command";
 
 export default class Suggester<T> {
     public owner: SuggestModal<T>;
-    public items: T[];
-    public suggestions: HTMLDivElement[];
+    public items: T[] = [];
+    public suggestions: HTMLDivElement[] = [];
     public selectedItem: number;
     public containerEl: HTMLElement;
     public constructor(owner: SuggestModal<T>, containerEl: HTMLElement, scope: Scope) {
@@ -54,16 +51,9 @@ export default class Suggester<T> {
             return false;
         });
     }
-    public chooseSuggestion(evt: KeyboardEvent | MouseEvent): void {
-        if (!this.items || !this.items.length) return;
-        const currentValue = this.items[this.selectedItem];
-        if (currentValue) {
-            this.owner.selectSuggestion(currentValue, evt);
-        }
-    }
     public onSuggestionClick(event: MouseEvent, el: HTMLDivElement): void {
         event.preventDefault();
-        if (!this.suggestions || !this.suggestions.length) return;
+        if (!this.suggestions.length) return;
 
         const item = this.suggestions.indexOf(el);
         this.setSelectedItem(item, false);
@@ -71,12 +61,12 @@ export default class Suggester<T> {
     }
 
     public onSuggestionMouseover(event: MouseEvent, el: HTMLDivElement): void {
-        if (!this.suggestions || !this.suggestions.length) return;
+        if (!this.suggestions.length) return;
         const item = this.suggestions.indexOf(el);
         this.setSelectedItem(item, false);
     }
     public empty(): void {
-        this.containerEl.empty();
+        this.setSuggestions([]);
     }
     public setSuggestions(items: T[]): void {
         this.containerEl.empty();
@@ -92,7 +82,6 @@ export default class Suggester<T> {
         this.setSelectedItem(0, false);
     }
     public useSelectedItem(event: MouseEvent | KeyboardEvent): void {
-        if (!this.items || !this.items.length) return;
         const currentValue = this.items[this.selectedItem];
         if (currentValue) {
             this.owner.selectSuggestion(currentValue, event);
@@ -102,6 +91,10 @@ export default class Suggester<T> {
         return ((value % size) + size) % size;
     }
     public setSelectedItem(index: number, scroll: boolean): void {
+        if (!this.suggestions.length) {
+            this.selectedItem = 0;
+            return;
+        }
         const nIndex = this.wrap(index, this.suggestions.length);
         const prev = this.suggestions[this.selectedItem];
         const next = this.suggestions[nIndex];
@@ -120,7 +113,7 @@ export default class Suggester<T> {
 export abstract class SuggestionModal<T> extends FuzzySuggestModal<T> {
     public items: T[] = [];
     public suggestions: HTMLDivElement[];
-    public popper: PopperInstance;
+    public popper?: PopperInstance;
     public scope: Scope = new Scope();
     public suggester: Suggester<FuzzyMatch<T>>;
     public suggestEl: HTMLDivElement;
@@ -132,9 +125,8 @@ export abstract class SuggestionModal<T> extends FuzzySuggestModal<T> {
         this.inputEl = inputEl;
         this.items = items;
 
-        this.suggestEl = createDiv("suggestion-container");
-
-        this.suggestEl.style.width = `unset`;
+        this.inputEl.addClass("cmdr-menu-input");
+        this.suggestEl = createDiv("suggestion-container cmdr-menu");
 
         this.contentEl = this.suggestEl.createDiv("suggestion");
 
@@ -168,12 +160,13 @@ export abstract class SuggestionModal<T> extends FuzzySuggestModal<T> {
     }
     public onNoSuggestion(): void {
         this.empty();
-        this.renderSuggestion(
-            null as unknown as FuzzyMatch<T>,
-            this.contentEl.createDiv("suggestion-item")
-        );
+        this.contentEl.createDiv({ cls: "suggestion-item", text: this.emptyStateText });
     }
     public open(): void {
+        if (this.popper) {
+            void this.popper.update();
+            return;
+        }
         this.app.keymap.pushScope(this.scope);
 
         this.inputEl.ownerDocument.body.appendChild(this.suggestEl);
@@ -188,19 +181,14 @@ export abstract class SuggestionModal<T> extends FuzzySuggestModal<T> {
                 },
             ],
         });
-
-        this.inputEl.setCssStyles({
-            maxWidth: "0",
-            padding: "0 0 0 0",
-        });
     }
 
     public close(): void {
-        this.app.keymap.popScope(this.scope);
-
-        this.suggester.setSuggestions([]);
+        this.empty();
         if (this.popper) {
+            this.app.keymap.popScope(this.scope);
             this.popper.destroy();
+            this.popper = undefined;
         }
 
         this.suggestEl.detach();
@@ -264,20 +252,7 @@ export class MenuSuggestionModal extends SuggestionModal<SlashCommand> {
         this.text.inputEl.remove();
     }
     public renderSuggestion(result: FuzzyMatch<SlashCommand>, el: HTMLElement): void {
-        if (!result) {
-            const div = el.createDiv();
-            div.setText(this.emptyStateText);
-            return;
-        }
-
-        renderSuggestionItem(
-            el,
-            createElement(isCommandGroup(result.item) ? SuggestedGroup : SuggestedCommand, {
-                plugin: this.plugin,
-                result,
-                renderedItems: this.currentRenderedItems,
-            })
-        );
+        renderSuggestionItem(el, this.plugin, result, this.currentRenderedItems);
     }
     public getItems(): SlashCommand[] {
         return this.items;
