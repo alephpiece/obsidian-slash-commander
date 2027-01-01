@@ -383,8 +383,13 @@ describe("command tree helpers", () => {
         ).toThrow("Duplicate child command ID: test:duplicate-child in parent test:group");
     });
 
-    it("checks id uniqueness across roots and direct children", () => {
-        const child = createCommand({ id: "test:child", parentId: "test:group" });
+    it("checks id uniqueness across roots and nested groups", () => {
+        const child = createCommand({
+            id: "test:child",
+            parentId: "test:group",
+            isGroup: true,
+            children: [createCommand({ id: "test:nested", parentId: "test:child" })],
+        });
         const commands = [
             createCommand({ id: "test:root" }),
             createCommand({
@@ -397,6 +402,7 @@ describe("command tree helpers", () => {
 
         expect(isIdUnique("test:root", commands)).toBe(false);
         expect(isIdUnique("test:child", commands)).toBe(false);
+        expect(isIdUnique("test:nested", commands)).toBe(false);
         expect(isIdUnique("test:new", commands)).toBe(true);
     });
 

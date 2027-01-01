@@ -308,21 +308,9 @@ export function validateCommandStructure(commands: SlashCommand[]): void {
  * Check if a SlashCommand ID is unique across the entire command structure
  */
 export function isIdUnique(id: string, commands: SlashCommand[]): boolean {
-    // Check root level
-    if (commands.some((cmd) => cmd.id === id)) {
-        return false;
-    }
-
-    // Check all child commands
-    for (const cmd of commands) {
-        if (cmd.children && cmd.children.length > 0) {
-            if (cmd.children.some((child) => child.id === id)) {
-                return false;
-            }
-        }
-    }
-
-    return true;
+    return commands.every(
+        (cmd) => cmd.id !== id && (!cmd.children || isIdUnique(id, cmd.children))
+    );
 }
 
 /**
