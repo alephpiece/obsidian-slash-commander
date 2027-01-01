@@ -118,6 +118,6 @@ export class SlashSuggester extends EditorSuggest<FuzzyMatch<SlashCommand>> {
     }
 
     public renderSuggestion(result: FuzzyMatch<SlashCommand>, el: HTMLElement): void {
-        renderSuggestionItem(el, this.plugin, result, this.menu.renderedItems, this.menu.group);
+        renderSuggestionItem(el, this.plugin, result, this.menu);
     }
 }

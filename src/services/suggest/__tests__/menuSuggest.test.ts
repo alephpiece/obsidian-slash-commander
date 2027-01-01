@@ -25,9 +25,11 @@ function createPlugin() {
             commands: {
                 commands: {
                     "plugin-one:open": { id: "plugin-one:open", name: "Open current note" },
+                    "plugin-one:weekly": { id: "plugin-one:weekly", name: "Open weekly note" },
                 },
                 executeCommandById: vi.fn(),
             },
+            plugins: { manifests: { "plugin-one": { name: "Plugin One" } } },
             keymap: {
                 popScope: vi.fn(),
                 pushScope: vi.fn(),
@@ -99,6 +101,26 @@ describe("MenuSuggestionModal", () => {
         expect(modal.contentEl.querySelector(".is-selected")?.textContent).toBe("Group");
         expect(input.inputEl.isConnected).toBe(true);
         expect(plugin.app.commands.executeCommandById).not.toHaveBeenCalled();
+        modal.close();
+    });
+
+    it("distinguishes same-source search results after leaving a group", () => {
+        const daily = createCommand();
+        const weekly = createCommand({ id: "test:weekly", action: "plugin-one:weekly" });
+        const { input, modal } = createModal([
+            createCommand({ id: "daily", name: "Daily", isGroup: true, children: [daily] }),
+            createCommand({ id: "weekly", name: "Weekly", isGroup: true, children: [weekly] }),
+        ]);
+
+        modal.onInputChanged();
+        modal.selectSuggestion(modal.suggester.items[1]);
+        input.setValue("open");
+        modal.onInputChanged();
+
+        expect(modal.suggester.suggestions.map((row) => row.textContent)).toEqual([
+            "Open note Daily",
+            "Open note Weekly",
+        ]);
         modal.close();
     });
 

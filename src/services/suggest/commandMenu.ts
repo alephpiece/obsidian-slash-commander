@@ -9,6 +9,7 @@ type Suggestion = FuzzyMatch<SlashCommand>;
 /** A group is a browsing choice. Typing always starts a search across the visible tree. */
 export class CommandMenu {
     public renderedItems: SlashCommand[] = [];
+    public searchGroups: SlashCommand[] = [];
     private readonly parents: { group: SlashCommand; items: SlashCommand[] }[] = [];
     private readonly groupScope: Scope;
 
@@ -42,6 +43,7 @@ export class CommandMenu {
     public getSuggestions(commands: SlashCommand[], query: string): Suggestion[] {
         this.reset();
         const candidates = query ? getFlattenedCommands(commands) : commands;
+        if (query) this.searchGroups = candidates.filter(isCommandGroup);
         const results = matchCommands(candidates, query);
         this.renderedItems = results.slice(0, this.owner.limit).map(({ item }) => item);
         return results;
@@ -69,5 +71,6 @@ export class CommandMenu {
         if (this.group) this.owner.app.keymap.popScope(this.groupScope);
         this.parents.length = 0;
         this.renderedItems = [];
+        this.searchGroups = [];
     }
 }

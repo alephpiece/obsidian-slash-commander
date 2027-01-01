@@ -84,7 +84,7 @@ export default class BindingEditorModal extends Modal {
         });
 
         // Command group switch
-        this.createGroupSwitch(contentEl);
+        const groupSwitch = this.createGroupSwitch(contentEl);
 
         // Name field
         this.createNameField(contentEl);
@@ -92,8 +92,12 @@ export default class BindingEditorModal extends Modal {
         // ID field
         this.createIdField(contentEl);
 
-        // Command field
-        this.createCommandField(contentEl);
+        const commandField = this.createCommandField(contentEl);
+        commandField.toggle(!this.isGroup);
+        groupSwitch.onChange((isGroup) => {
+            this.isGroup = isGroup;
+            commandField.toggle(!isGroup);
+        });
 
         // Icon field
         this.createIconField(contentEl);
@@ -128,9 +132,6 @@ export default class BindingEditorModal extends Modal {
             }
             this.close();
         });
-
-        // Ensure the initial state of the tip display is correct
-        this.updateCommandFieldTip();
     }
 
     onClose() {
@@ -159,11 +160,7 @@ export default class BindingEditorModal extends Modal {
         const hasChildren = this.isGroup && Boolean(this.existingCommand?.children?.length);
         const toggle = new ToggleComponent(titleContainer)
             .setValue(this.isGroup)
-            .setDisabled(hasChildren)
-            .onChange((value) => {
-                this.isGroup = value;
-                this.updateCommandFieldTip();
-            });
+            .setDisabled(hasChildren);
         toggle.toggleEl.setAttribute("aria-label", label);
         if (hasChildren) {
             wrapper.createDiv({
@@ -171,6 +168,7 @@ export default class BindingEditorModal extends Modal {
                 text: t("modals.bind.is_group.move_children"),
             });
         }
+        return toggle;
     }
 
     private createNameField(container: HTMLElement) {
@@ -247,17 +245,9 @@ export default class BindingEditorModal extends Modal {
         const wrapper = container.createDiv({ cls: "cmdr-setting-item" });
         const titleContainer = wrapper.createDiv({ cls: "cmdr-setting-item-header" });
 
-        // Create container for title and optional tip
-        const titleWithTip = titleContainer.createDiv({ cls: "cmdr-setting-title-with-tip" });
-        titleWithTip.createDiv({
+        titleContainer.createDiv({
             cls: "cmdr-setting-item-name",
             text: t("modals.bind.command.field"),
-        });
-
-        // Add optional tip text (shown or hidden by updateCommandFieldTip)
-        titleWithTip.createDiv({
-            cls: "cmdr-setting-item-tip",
-            text: t("modals.bind.command.tip_optional"),
         });
 
         const suggestWrapper = wrapper.createDiv({ cls: "cmdr-suggest-wrapper" });
@@ -296,11 +286,8 @@ export default class BindingEditorModal extends Modal {
             }
         });
 
-        // Initial suggestions
-        this.updateCommandSuggestions(suggestContainer);
-
-        // Error container
         wrapper.createDiv({ cls: "cmdr-setting-error" });
+        return wrapper;
     }
 
     private updateCommandSuggestions(container: HTMLElement) {
@@ -689,16 +676,16 @@ export default class BindingEditorModal extends Modal {
             return;
         }
 
-        const commandAction = this.action ?? "";
-        const name = this.name.trim()
-            ? this.name
-            : commandAction.trim() || t("modals.bind.name.default_group");
+        const defaultName = this.isGroup
+            ? t("modals.bind.name.default_group")
+            : (this.action ?? "").trim();
 
         const newCommand: SlashCommand = {
             id: this.id,
             icon: this.selectedIcon,
-            name,
-            action: commandAction, // Store Obsidian command ID
+            name: this.name.trim() ? this.name : defaultName,
+            // Keep a saved action available if the group is converted back to a command.
+            action: this.isGroup ? this.existingCommand?.action : this.action,
             mode: this.deviceMode,
             triggerMode: this.triggerMode,
             visibility: this.getVisibility(),
@@ -713,14 +700,5 @@ export default class BindingEditorModal extends Modal {
         }
 
         this.close();
-    }
-
-    // Method to update command field tip visibility
-    private updateCommandFieldTip(): void {
-        // Find the tip element
-        const tipEl = this.contentEl.querySelector(".cmdr-setting-item-tip") as HTMLElement;
-        if (tipEl) {
-            tipEl.toggle(this.isGroup);
-        }
     }
 }

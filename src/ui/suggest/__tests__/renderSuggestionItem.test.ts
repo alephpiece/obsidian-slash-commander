@@ -29,9 +29,13 @@ const plugin = {
     },
 } as unknown as SlashCommanderPlugin;
 
+function menu(renderedItems: SlashCommand[]) {
+    return { renderedItems, group: undefined, searchGroups: [] };
+}
+
 function render(item = command, visible = [item], matches: [number, number][] = []) {
     const el = document.createElement("div");
-    renderSuggestionItem(el, plugin, { item, match: { matches, score: 0 } }, visible);
+    renderSuggestionItem(el, plugin, { item, match: { matches, score: 0 } }, menu(visible));
     return el;
 }
 
@@ -89,7 +93,7 @@ describe("renderSuggestionItem", () => {
     it("clears the previous content when a reused row's command is unavailable", () => {
         const el = render(command);
         const item = { ...command, action: "missing:command" };
-        renderSuggestionItem(el, plugin, { item, match: { matches: [], score: 0 } }, [item]);
+        renderSuggestionItem(el, plugin, { item, match: { matches: [], score: 0 } }, menu([item]));
         expect(el).toBeEmptyDOMElement();
     });
 });
