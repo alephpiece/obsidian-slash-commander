@@ -1,33 +1,27 @@
-import { Platform, PluginSettingTab } from "obsidian";
-import { createElement } from "react";
-import { createRoot } from "react-dom/client";
+import { PluginSettingTab } from "obsidian";
 
-import SlashCommanderPlugin from "@/main";
-import settingTabComponent from "@/ui/components/settingTabComponent";
+import type SlashCommanderPlugin from "@/main";
+import { getSettingsRows, renderSettings, type SettingsRow } from "@/ui/settingsRows";
 
 export default class CommanderSettingTab extends PluginSettingTab {
-    private plugin: SlashCommanderPlugin;
-    private root: ReturnType<typeof createRoot> | null = null;
+    private cleanup?: () => void;
 
-    public constructor(plugin: SlashCommanderPlugin) {
+    public constructor(private plugin: SlashCommanderPlugin) {
         super(plugin.app, plugin);
-        this.plugin = plugin;
     }
 
+    public getSettingDefinitions(): SettingsRow[] {
+        return getSettingsRows(this.plugin);
+    }
+
+    // Obsidian versions before 1.13 call display() instead of reading definitions.
     public display(): void {
-        if (!this.root) {
-            this.root = createRoot(this.containerEl);
-        }
-        this.root.render(
-            createElement(settingTabComponent, {
-                plugin: this.plugin,
-                mobileMode: Platform.isMobile,
-            })
-        );
+        this.cleanup?.();
+        this.cleanup = renderSettings(this.containerEl, this.plugin);
     }
 
     public hide(): void {
-        this.root?.unmount();
-        this.root = null;
+        this.cleanup?.();
+        this.cleanup = undefined;
     }
 }

@@ -567,6 +567,25 @@ input.cmdr-menu-input[type="text"] {
     }
 }
 
+.cmdr-settings-editor {
+    width: 100%;
+    min-width: 0;
+
+    > .cmdr-trigger-setting {
+        padding: 0;
+    }
+}
+
+.setting-item.cmdr-trigger-conflict {
+    border-inline-start: 3px solid var(--text-error);
+    padding-inline-start: var(--size-4-3);
+
+    .setting-item-name {
+        color: var(--text-error);
+        font-weight: var(--font-semibold);
+    }
+}
+
 .cmdr-trigger-setting {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -686,6 +705,7 @@ input.cmdr-menu-input[type="text"] {
         align-items: center;
         padding: 6px 2px;
         width: 100%;
+        min-width: 0;
 
         > *:first-child {
             margin-inline-end: var(--size-2-3);

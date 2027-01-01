@@ -36,7 +36,8 @@ export function CommandViewerItem({
         },
     });
 
-    const { addCommand, updateCommand } = useSettingStore();
+    const addCommand = useSettingStore((state) => state.addCommand);
+    const updateCommand = useSettingStore((state) => state.updateCommand);
 
     const style = {
         transform: CSS.Transform.toString(transform),

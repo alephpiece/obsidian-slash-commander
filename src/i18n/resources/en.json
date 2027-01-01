@@ -91,7 +91,7 @@
         "suggest.invalid_command": "Invalid command",
         "triggers.command.detail": "Type these characters to open the command menu. Clear all triggers to turn off automatic suggestions.",
         "triggers.command.title": "Command trigger",
-        "triggers.conflict.detail": "Please modify your triggers or disable the above plugin, and then reload this setting tab to dismiss this warning.",
+        "triggers.conflict.detail": "Choose a different trigger or disable the built-in Slash commands plugin.",
         "triggers.conflict.title": "One of the command triggers conflicts with the 'Slash commands' plugin.",
         "triggers.extra.detail": "Manage additional command triggers.",
         "triggers.extra.title": "Additional triggers",

@@ -1,30 +1,22 @@
-import { Modal, Platform } from "obsidian";
-import { createElement } from "react";
-import { createRoot, type Root } from "react-dom/client";
+import { Modal } from "obsidian";
 
-import SlashCommanderPlugin from "@/main";
-import settingTabComponent from "@/ui/components/settingTabComponent";
+import type SlashCommanderPlugin from "@/main";
+import { renderSettings } from "@/ui/settingsRows";
 
 export default class SettingTabModal extends Modal {
-    private plugin: SlashCommanderPlugin;
-    private root: Root | null = null;
+    private cleanup?: () => void;
 
-    public constructor(plugin: SlashCommanderPlugin) {
+    public constructor(private plugin: SlashCommanderPlugin) {
         super(plugin.app);
-        this.plugin = plugin;
         this.containerEl.addClass("cmdr-setting-modal");
     }
 
     public onOpen(): void {
-        const mobileMode = Platform.isMobile;
-        this.root = createRoot(this.contentEl);
-        this.root.render(createElement(settingTabComponent, { plugin: this.plugin, mobileMode }));
+        this.cleanup = renderSettings(this.contentEl, this.plugin);
     }
 
     public onClose(): void {
-        if (this.root) {
-            this.root.unmount();
-            this.root = null;
-        }
+        this.cleanup?.();
+        this.cleanup = undefined;
     }
 }

@@ -8,16 +8,13 @@ import { useSettingStore } from "@/data/stores/useSettingStore";
 import i18n from "@/i18n";
 import type SlashCommanderPlugin from "@/main";
 import { iconCalls, noticeMessages } from "@/test/mocks/obsidian";
-import SettingTabComponent from "@/ui/components/settingTabComponent";
+import { CommandViewer } from "@/ui/viewer/CommandViewer";
 import { CommandViewerToolsBottom } from "@/ui/viewer/CommandViewerTools";
 
 function setup() {
     const saveData = vi.fn().mockResolvedValue(undefined);
     const plugin = {
-        app: {
-            commands: { commands: {} },
-            internalPlugins: { plugins: { "slash-command": { enabled: false } } },
-        },
+        app: { commands: { commands: {} } },
         saveData,
     } as unknown as SlashCommanderPlugin;
     useSettingStore.setState({
@@ -40,7 +37,7 @@ describe("Command confirmation", () => {
 
     it("cleans up on cancel and saves a removal and its preference together", async () => {
         const { plugin, saveData } = setup();
-        render(<SettingTabComponent plugin={plugin} mobileMode={false} />);
+        render(<CommandViewer plugin={plugin} />);
         const remove = screen.getByLabelText(i18n.t("common.delete"));
         fireEvent.click(remove);
         const content = screen.getByText(
@@ -60,10 +57,6 @@ describe("Command confirmation", () => {
         expect(saveData).toHaveBeenCalledWith(
             expect.objectContaining({ bindings: [added], confirmDeletion: false })
         );
-        const row = screen
-            .getByText(i18n.t("settings.ask_before_removing"))
-            .closest(".setting-item");
-        expect(row?.querySelector(".checkbox-container")).not.toHaveClass("is-enabled");
     });
 
     it("reports a failed save after confirming a restore", async () => {

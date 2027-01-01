@@ -21,7 +21,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
 import type { SlashCommand } from "@/data/models/SlashCommand";
-import { useCommands, useSettingStore } from "@/data/stores/useSettingStore";
+import { useCommands, useSettingStore, useUpdateSettings } from "@/data/stores/useSettingStore";
 import ConfirmCommandModal from "@/ui/modals/ConfirmCommandModal";
 import { reportSaveError } from "@/ui/reportSaveError";
 import {
@@ -79,7 +79,7 @@ export function CommandViewer({
 }: CommandViewerProps) {
     const { t } = useTranslation();
     const commands = useCommands();
-    const { settings, updateSettings } = useSettingStore();
+    const updateSettings = useUpdateSettings();
 
     // Convert SlashCommand array to dndkit-compatible tree structure
     const commandItems = useMemo(() => commandsToTreeItems(commands), [commands]);
@@ -212,7 +212,7 @@ export function CommandViewer({
 
     async function handleRemove(command: SlashCommand): Promise<void> {
         const action = command.isGroup ? "remove-group" : "remove";
-        const choice = settings.confirmDeletion
+        const choice = useSettingStore.getState().settings.confirmDeletion
             ? await ConfirmCommandModal.ask(plugin.app, action)
             : "confirm";
         if (choice === "cancel") return;
