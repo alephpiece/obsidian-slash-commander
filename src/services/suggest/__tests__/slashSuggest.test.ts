@@ -110,37 +110,23 @@ describe("SlashSuggester", () => {
         });
     });
 
-    it("returns groups for empty queries and filters groups for fuzzy queries", () => {
-        const group = createCommand({
-            action: undefined,
-            id: "test:group",
-            isGroup: true,
-            name: "Group",
-        });
-        const command = createCommand({ id: "test:open", name: "Open note" });
+    it("keeps the configured list until typing, then prefers exact names and prefixes", () => {
+        const group = createCommand({ name: "Table tools", isGroup: true, action: undefined });
+        const insert = createCommand({ name: "Insert table" });
+        const contents = createCommand({ name: "Table of contents" });
+        const header = createCommand({ name: "Table header" });
+        const table = createCommand({ name: "Table" });
+        const commands = [group, insert, contents, header, table];
+        getFlatValidCommandsMock.mockReturnValue(commands);
         const suggester = new SlashSuggester(createPlugin());
-
-        getFlatValidCommandsMock.mockReturnValue([group, command]);
-
-        expect(
+        const suggestions = (query: string) =>
             suggester
-                .getSuggestions({
-                    end: { ch: 1, line: 0 },
-                    query: "",
-                    start: { ch: 0, line: 0 },
-                } as any)
-                .map(({ item }) => item.id)
-        ).toEqual(["test:group", "test:open"]);
+                .getSuggestions({ query, start: { ch: 0, line: 0 } } as EditorSuggestContext)
+                .map(({ item }) => item);
 
-        expect(
-            suggester
-                .getSuggestions({
-                    end: { ch: 5, line: 0 },
-                    query: "open",
-                    start: { ch: 0, line: 0 },
-                } as any)
-                .map(({ item }) => item.id)
-        ).toEqual(["test:open"]);
+        expect(suggestions("")).toEqual(commands);
+        expect(suggestions("ta")).toEqual([contents, header, table, insert]);
+        expect(suggestions("table")).toEqual([table, contents, header, insert]);
     });
 
     it("removes the trigger text and executes selected commands", () => {
