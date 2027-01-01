@@ -89,7 +89,7 @@
         "standalone.menu.open": "打开独立菜单",
         "suggest.no_matches": "没有匹配的命令",
         "suggest.invalid_command": "无效的命令",
-        "triggers.command.detail": "触发斜杠命令的字符。",
+        "triggers.command.detail": "输入这些字符可打开命令菜单。所有触发符留空时，菜单只能手动打开。",
         "triggers.command.title": "命令触发符",
         "triggers.conflict.detail": "请修改触发符或禁用上述插件，然后重新加载此设置选项卡以消除此警告。",
         "triggers.conflict.title": "某个命令触发符与'Slash commands'插件冲突。",

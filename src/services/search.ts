@@ -19,8 +19,11 @@ export function buildQueryPattern(
     extraTriggers: string[],
     useExtraTriggers: boolean
 ): RegExp {
-    const allTriggers = [mainTrigger].concat(extraTriggers);
-    const triggers = useExtraTriggers ? allTriggers : [mainTrigger];
+    const enabled = useExtraTriggers ? [mainTrigger, ...extraTriggers] : [mainTrigger];
+    const triggers = enabled.filter((trigger) => trigger.length > 0);
+    // An empty alternative matches every word. With no triggers, match nothing.
+    if (triggers.length === 0) return /(?!)/;
+
     const escapedTriggers = triggers.map((trigger) =>
         trigger.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
     );

@@ -68,8 +68,7 @@ export const useSettingStore = create<SettingState>()(
             if (
                 partialSettings.mainTrigger !== undefined ||
                 partialSettings.extraTriggers !== undefined ||
-                partialSettings.useExtraTriggers !== undefined ||
-                partialSettings.triggerOnlyOnNewLine !== undefined
+                partialSettings.useExtraTriggers !== undefined
             ) {
                 newSettings.queryPattern = buildQueryPattern(
                     newSettings.mainTrigger,

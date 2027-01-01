@@ -26,9 +26,10 @@ describe("buildQueryPattern", () => {
             expect("!abc".match(pattern)).toBeNull();
         });
 
-        it("should not match if mainTrigger is empty string", () => {
-            const pattern = buildQueryPattern("", [], false);
-            expect("abc".match(pattern)?.groups?.commandQuery).toBe("abc");
+        it("does not open suggestions without an active trigger", () => {
+            const pattern = buildQueryPattern("", ["!"], false);
+            expect("!abc".match(pattern)).toBeNull();
+            expect("".match(buildQueryPattern("", [""], true))).toBeNull();
         });
     });
 
@@ -42,17 +43,17 @@ describe("buildQueryPattern", () => {
             expect(match?.groups?.commandQuery).toBe("foo");
         });
 
-        it("should match any of multiple extraTriggers", () => {
-            const pattern = buildQueryPattern("/", ["!", "#"], true);
+        it("matches enabled extra triggers even when the main trigger is empty", () => {
+            const pattern = buildQueryPattern("", ["!", "#"], true);
             const input1 = "!bar";
             const input2 = "#baz";
             expect(input1.match(pattern)?.groups?.commandQuery).toBe("bar");
             expect(input2.match(pattern)?.groups?.commandQuery).toBe("baz");
         });
 
-        it("should handle extraTriggers containing empty string", () => {
+        it("ignores a new extra trigger until it has a value", () => {
             const pattern = buildQueryPattern("/", [""], true);
-            expect("abc".match(pattern)?.groups?.commandQuery).toBe("abc");
+            expect("abc".match(pattern)).toBeNull();
             expect("/abc".match(pattern)?.groups?.commandQuery).toBe("abc");
         });
     });
@@ -85,7 +86,7 @@ describe("buildQueryPattern", () => {
     });
 
     describe("prefix relationship between triggers", () => {
-        it("should prefer longer trigger if triggers have prefix relationship", () => {
+        it("uses the first configured trigger when prefixes overlap", () => {
             const pattern = buildQueryPattern("/", ["//"], true);
             expect("//cmd".match(pattern)?.groups?.commandQuery).toBe("/cmd");
             const pattern2 = buildQueryPattern("//", ["/"], true);
