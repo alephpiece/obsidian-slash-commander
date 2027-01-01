@@ -14,7 +14,10 @@ import { CommandViewerToolsBottom } from "@/ui/viewer/CommandViewerTools";
 function setup() {
     const saveData = vi.fn().mockResolvedValue(undefined);
     const plugin = {
-        app: { commands: { commands: {} } },
+        app: {
+            commands: { commands: {} },
+            keymap: { pushScope: vi.fn(), popScope: vi.fn() },
+        },
         saveData,
     } as unknown as SlashCommanderPlugin;
     useSettingStore.setState({
@@ -27,12 +30,45 @@ function setup() {
     return { plugin, saveData };
 }
 
-describe("Command confirmation", () => {
+describe("Command viewer", () => {
     afterEach(() => {
         vi.restoreAllMocks();
         iconCalls.length = 0;
         noticeMessages.length = 0;
         useSettingStore.setState(useSettingStore.getInitialState());
+    });
+
+    it("keeps an inline rename as a draft until Enter confirms the finished text", () => {
+        const { plugin, saveData } = setup();
+        render(<CommandViewer plugin={plugin} />);
+
+        fireEvent.click(screen.getByText("Group"));
+        const input = screen.getByRole("textbox");
+        fireEvent.input(input, { target: { value: "新分组" } });
+        fireEvent.keyDown(input, { key: "Enter", isComposing: true });
+        expect(input).toHaveValue("新分组");
+        expect(saveData).not.toHaveBeenCalled();
+
+        fireEvent.keyDown(input, { key: "Enter" });
+        expect(screen.getByText("新分组")).toHaveFocus();
+        expect(saveData).toHaveBeenCalledOnce();
+        expect(saveData.mock.calls[0][0]).toMatchObject({ bindings: [{ name: "新分组" }] });
+    });
+
+    it("keeps a group collapsed when another view edits its child", async () => {
+        const { plugin } = setup();
+        const { addCommand, updateCommand } = useSettingStore.getState();
+        await addCommand({ id: "child", parentId: "test", name: "Child", icon: "file" });
+        render(<CommandViewer plugin={plugin} />);
+
+        fireEvent.click(screen.getByRole("button", { name: i18n.t("bindings.group.collapse") }));
+        await act(async () => {
+            await updateCommand("child", { name: "Updated child" });
+        });
+        expect(screen.queryByText("Updated child")).not.toBeInTheDocument();
+
+        fireEvent.click(screen.getByRole("button", { name: i18n.t("bindings.group.expand") }));
+        expect(screen.getByText("Updated child")).toBeInTheDocument();
     });
 
     it("cleans up on cancel and saves a removal and its preference together", async () => {

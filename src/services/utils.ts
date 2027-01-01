@@ -24,10 +24,16 @@ export function isTriggeredAnywhere(pair: SlashCommand): boolean {
     return typeof pair.triggerMode === "undefined" || pair.triggerMode === "anywhere";
 }
 
-/**
- * Gets device mode information including icon and translated name
- */
-export function getDeviceModeInfo(mode = "any"): {
+const deviceModes = ["any", "desktop", "mobile"];
+
+export function getDeviceModes(appId: string): string[] {
+    return [...deviceModes, appId];
+}
+
+export function getDeviceModeInfo(
+    mode = "any",
+    appId?: string
+): {
     deviceModeIcon: string;
     deviceModeName: string;
 } {
@@ -37,9 +43,9 @@ export function getDeviceModeInfo(mode = "any"): {
         any: "cmdr-all-devices",
     };
     const deviceModeIcon = icons[mode] ?? "airplay";
-    const deviceModeName = mode.match(/desktop|mobile|any/)
+    const deviceModeName = deviceModes.includes(mode)
         ? t(`bindings.device_mode.${mode}`)
-        : t("bindings.device_mode.this");
+        : t(mode === appId ? "bindings.device_mode.this" : "bindings.device_mode.other");
 
     return { deviceModeIcon, deviceModeName };
 }

@@ -1,53 +1,60 @@
-import type { KeyboardEvent, MouseEvent, ReactElement } from "react";
-import { useEffect, useRef, useState } from "react";
+import type { Keymap } from "obsidian";
+import { type KeyboardEvent, type ReactElement, useState } from "react";
+
+import { useEditingScope } from "@/ui/useEditingScope";
 
 interface Props {
+    keymap: Keymap;
     value: string;
-    handleChange: (e: KeyboardEvent<HTMLInputElement>) => void;
+    handleChange: (name: string) => void;
     ariaLabel: string;
 }
 
-export default function ChangeableText({ value, handleChange, ariaLabel }: Props): ReactElement {
-    const [isEditing, setIsEditing] = useState(false);
-    const inputRef = useRef<HTMLInputElement>(null);
-    const [inputWidth, setInputWidth] = useState<number>(0);
+export default function ChangeableText({
+    keymap,
+    value,
+    handleChange,
+    ariaLabel,
+}: Props): ReactElement {
+    const [mode, setMode] = useState<"idle" | "editing" | "refocus">("idle");
+    useEditingScope(keymap, mode === "editing");
 
-    useEffect(() => {
-        if (isEditing && inputRef.current) {
-            inputRef.current.select();
-            inputRef.current.focus();
+    const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
+        if (event.nativeEvent.isComposing) return;
+        if (event.key !== "Enter" && event.key !== "Escape") return;
+
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.key === "Enter") {
+            const name = event.currentTarget.value;
+            if (!name.trim()) return;
+            if (name !== value) handleChange(name);
         }
-    }, [isEditing]);
-
-    const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>): void => {
-        if (e.key === "Enter" && e.currentTarget.value.length > 0) {
-            setIsEditing(false);
-            handleChange(e);
-        }
-    };
-
-    const handleClick = (e: MouseEvent<HTMLSpanElement>): void => {
-        const span = e.currentTarget;
-        setInputWidth(span.offsetWidth);
-        setIsEditing(true);
+        setMode("refocus");
     };
 
     return (
         <div className="cmdr-editable">
-            {isEditing ? (
+            {mode === "editing" ? (
                 <input
                     type="text"
-                    value={value}
-                    style={{ width: `${inputWidth + 25}px` }}
-                    onKeyDown={handleKeyDown}
-                    onBlur={(): void => setIsEditing(false)}
-                    ref={inputRef}
+                    defaultValue={value}
                     aria-label={ariaLabel}
+                    autoFocus
+                    onFocus={(event) => event.currentTarget.select()}
+                    onKeyDown={handleKeyDown}
+                    onBlur={() => setMode("idle")}
                 />
             ) : (
-                <span onClick={handleClick} aria-label={ariaLabel}>
+                <button
+                    type="button"
+                    className="clickable-icon"
+                    aria-label={ariaLabel}
+                    autoFocus={mode === "refocus"}
+                    onClick={() => setMode("editing")}
+                >
                     {value}
-                </span>
+                </button>
             )}
         </div>
     );

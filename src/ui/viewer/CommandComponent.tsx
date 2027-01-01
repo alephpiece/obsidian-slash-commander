@@ -21,10 +21,9 @@ export interface CommandProps {
     pair: SlashCommand;
     handleRemove?: () => void;
     handleNewIcon: () => void;
-    handleRename: (name: string) => void;
-    handleDeviceModeChange: (mode?: string) => void;
-    handleTriggerModeChange: (mode?: string) => void;
-    handleUpdateCommand: (updates: Partial<SlashCommand>) => Promise<void> | void;
+    handleDeviceModeChange: () => void;
+    handleTriggerModeChange: () => void;
+    handleUpdateCommand: (updates: Partial<SlashCommand>) => void;
     handleAddChild?: () => void;
     isCollapsed?: boolean;
     handleCollapse?: () => void;
@@ -38,7 +37,6 @@ export function CommandComponent({
     pair,
     handleRemove,
     handleNewIcon,
-    handleRename,
     handleDeviceModeChange,
     handleTriggerModeChange,
     handleUpdateCommand,
@@ -51,23 +49,20 @@ export function CommandComponent({
     const isUnavailable = !isCommandGroup(pair) && !cmd;
     const hasPathVisibility = hasPathVisibilityRules(pair);
 
-    const { deviceModeIcon, deviceModeName } = getDeviceModeInfo(pair.mode);
+    const { deviceModeIcon, deviceModeName } = getDeviceModeInfo(pair.mode, plugin.app.appId);
     const { triggerModeIcon, triggerModeName } = getTriggerModeInfo(pair.triggerMode);
 
     const handleEdit = async (): Promise<void> => {
-        if (plugin) {
-            const updatedCommand = await new BindingEditorModal(plugin, pair).awaitSelection();
-            if (updatedCommand) {
-                await handleUpdateCommand({
-                    name: updatedCommand.name,
-                    icon: updatedCommand.icon,
-                    mode: updatedCommand.mode,
-                    triggerMode: updatedCommand.triggerMode,
-                    visibility: updatedCommand.visibility,
-                    action: updatedCommand.action,
-                });
-            }
-        }
+        const updated = await new BindingEditorModal(plugin, pair).awaitSelection();
+        if (!updated) return;
+        handleUpdateCommand({
+            name: updated.name,
+            icon: updated.icon,
+            mode: updated.mode,
+            triggerMode: updated.triggerMode,
+            visibility: updated.visibility,
+            action: updated.action,
+        });
     };
 
     return (
@@ -92,10 +87,9 @@ export function CommandComponent({
             <div className="cmdr-item-info">
                 <div className="cmdr-item-name">
                     <ChangeableText
-                        ariaLabel={t("bindings.rename.click")}
-                        handleChange={(e): void => {
-                            handleRename(e.currentTarget.value);
-                        }}
+                        keymap={plugin.app.keymap}
+                        ariaLabel={t("bindings.rename", { name: pair.name })}
+                        handleChange={(name) => handleUpdateCommand({ name })}
                         value={pair.name}
                     />
                 </div>
@@ -144,7 +138,7 @@ export function CommandComponent({
                         <ObsidianIcon
                             icon={triggerModeIcon}
                             className="cmdr-command-control-icon clickable-icon"
-                            onClick={(): void => handleTriggerModeChange()}
+                            onClick={handleTriggerModeChange}
                             aria-label={t("bindings.trigger_mode.change", {
                                 current_mode: triggerModeName,
                             })}
@@ -152,7 +146,7 @@ export function CommandComponent({
                         <ObsidianIcon
                             icon={deviceModeIcon}
                             className="cmdr-command-control-icon clickable-icon"
-                            onClick={(): void => handleDeviceModeChange()}
+                            onClick={handleDeviceModeChange}
                             aria-label={t("bindings.device_mode.change", {
                                 current_mode: deviceModeName,
                             })}

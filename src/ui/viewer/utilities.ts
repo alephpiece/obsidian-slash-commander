@@ -8,12 +8,15 @@ import type { CommandTreeItem, CommandTreeItems, FlattenedCommandItem } from "./
 /**
  * Convert SlashCommand array to CommandTreeItems for dnd-kit
  */
-export function commandsToTreeItems(commands: SlashCommand[]): CommandTreeItems {
+export function commandsToTreeItems(
+    commands: SlashCommand[],
+    collapsedIds?: ReadonlySet<UniqueIdentifier>
+): CommandTreeItems {
     return commands.map((command) => ({
         id: command.id,
         command,
-        children: command.children ? commandsToTreeItems(command.children) : [],
-        collapsed: false,
+        children: command.children ? commandsToTreeItems(command.children, collapsedIds) : [],
+        collapsed: collapsedIds?.has(command.id) ?? false,
     }));
 }
 
@@ -253,34 +256,6 @@ export function removeItem(items: CommandTreeItems, id: UniqueIdentifier): Comma
     }
 
     return newItems;
-}
-
-/**
- * Set a property on an item in a tree structure
- */
-export function setProperty<T extends keyof CommandTreeItem>(
-    items: CommandTreeItems,
-    id: UniqueIdentifier,
-    property: T,
-    setter: (value: CommandTreeItem[T]) => CommandTreeItem[T]
-): CommandTreeItems {
-    return items.map((item) => {
-        if (item.id === id) {
-            return {
-                ...item,
-                [property]: setter(item[property]),
-            };
-        }
-
-        if (item.children.length) {
-            return {
-                ...item,
-                children: setProperty(item.children, id, property, setter),
-            };
-        }
-
-        return item;
-    });
 }
 
 /**

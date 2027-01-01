@@ -8,15 +8,21 @@ import {
     DragOverlay,
     DragStartEvent,
     DropAnimation,
+    KeyboardSensor,
     MeasuringStrategy,
     PointerSensor,
     UniqueIdentifier,
     useSensor,
     useSensors,
 } from "@dnd-kit/core";
-import { arrayMove, SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import {
+    arrayMove,
+    SortableContext,
+    sortableKeyboardCoordinates,
+    verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useCallback, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 
@@ -24,10 +30,10 @@ import type { SlashCommand } from "@/data/models/SlashCommand";
 import { useCommands, useSettingStore, useUpdateSettings } from "@/data/stores/useSettingStore";
 import ConfirmCommandModal from "@/ui/modals/ConfirmCommandModal";
 import { reportSaveError } from "@/ui/reportSaveError";
+import { useEditingScope } from "@/ui/useEditingScope";
 import {
     buildTree,
     commandsToTreeItems,
-    CommandTreeItems,
     CommandViewerItem,
     CommandViewerProps,
     CommandViewerToolsBottom,
@@ -36,7 +42,6 @@ import {
     getProjection,
     removeChildrenOf,
     removeItem,
-    setProperty,
     treeItemsToCommands,
 } from "@/ui/viewer";
 
@@ -81,28 +86,11 @@ export function CommandViewer({
     const commands = useCommands();
     const updateSettings = useUpdateSettings();
 
-    // Convert SlashCommand array to dndkit-compatible tree structure
-    const commandItems = useMemo(() => commandsToTreeItems(commands), [commands]);
-    const [itemsState, setItemsState] = useState(() => ({
-        commands,
-        items: commandItems,
-    }));
-
-    let items = itemsState.items;
-
-    if (itemsState.commands !== commands) {
-        items = commandItems;
-        setItemsState({ commands, items });
-    }
-
-    const setItems = useCallback(
-        (value: CommandTreeItems | ((currentItems: CommandTreeItems) => CommandTreeItems)) => {
-            setItemsState((current) => ({
-                ...current,
-                items: typeof value === "function" ? value(current.items) : value,
-            }));
-        },
-        []
+    // Bindings are shared, but each open viewer keeps its own collapsed groups.
+    const [collapsedIds, setCollapsedIds] = useState(() => new Set<UniqueIdentifier>());
+    const items = useMemo(
+        () => commandsToTreeItems(commands, collapsedIds),
+        [commands, collapsedIds]
     );
 
     // The settings can be shown in a popout window, so use the document this viewer is in
@@ -113,6 +101,12 @@ export function CommandViewer({
     const [activeId, setActiveId] = useState<UniqueIdentifier | null>(null);
     const [overId, setOverId] = useState<UniqueIdentifier | null>(null);
     const [offsetLeft, setOffsetLeft] = useState(0);
+    useEditingScope(plugin.app.keymap, activeId !== null);
+    useEffect(() => {
+        if (!viewerBody || activeId === null) return;
+        viewerBody.addClass("cmdr-dragging");
+        return () => viewerBody.removeClass("cmdr-dragging");
+    }, [activeId, viewerBody]);
 
     const visibleItems = useMemo(() => flattenTree(items), [items]);
     // A drag target cannot be a descendant of the item being moved.
@@ -127,8 +121,10 @@ export function CommandViewer({
             ? getProjection(sortableItems, activeId, overId, offsetLeft, indentationWidth)
             : null;
 
-    // Setup dnd sensors - only pointer sensor
-    const sensors = useSensors(useSensor(PointerSensor));
+    const sensors = useSensors(
+        useSensor(PointerSensor),
+        useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+    );
 
     // Get sorted IDs for SortableContext
     const sortedIds = useMemo(() => sortableItems.map(({ id }) => id), [sortableItems]);
@@ -152,21 +148,10 @@ export function CommandViewer({
         },
     };
 
-    // Save changes to command store
-    const saveChangesToStore = useCallback(
-        async (newItems: CommandTreeItems) => {
-            const newCommands = treeItemsToCommands(newItems);
-            await updateSettings({ bindings: newCommands });
-        },
-        [updateSettings]
-    );
-
     // Handle drag start
     function handleDragStart({ active }: DragStartEvent) {
         setActiveId(active.id);
         setOverId(active.id);
-
-        viewerBody?.addClass("cmdr-dragging");
     }
 
     // Handle drag move (horizontal position for nesting)
@@ -185,20 +170,15 @@ export function CommandViewer({
 
         if (projected && over) {
             const { depth, parentId } = projected;
+            if (active.id === over.id && activeItem?.parentId === parentId) return;
+
             const overIndex = visibleItems.findIndex(({ id }) => id === over.id);
             const activeIndex = visibleItems.findIndex(({ id }) => id === active.id);
             const sortedItems = arrayMove(visibleItems, activeIndex, overIndex);
             sortedItems[overIndex] = { ...sortedItems[overIndex], depth, parentId };
-            const newItems = buildTree(sortedItems);
-
-            setItems(newItems);
-            await saveChangesToStore(newItems);
+            const bindings = treeItemsToCommands(buildTree(sortedItems));
+            await updateSettings({ bindings });
         }
-    }
-
-    // Handle drag cancel
-    function handleDragCancel() {
-        resetState();
     }
 
     // Reset state after drag operations
@@ -206,8 +186,6 @@ export function CommandViewer({
         setOverId(null);
         setActiveId(null);
         setOffsetLeft(0);
-
-        viewerBody?.removeClass("cmdr-dragging");
     }
 
     async function handleRemove(command: SlashCommand): Promise<void> {
@@ -227,7 +205,12 @@ export function CommandViewer({
 
     // Handle item collapse
     function handleCollapse(id: UniqueIdentifier) {
-        setItems((items) => setProperty(items, id, "collapsed", (value) => !value));
+        setCollapsedIds((current) => {
+            const next = new Set(current);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+        });
     }
 
     return (
@@ -245,7 +228,7 @@ export function CommandViewer({
                         onDragEnd={(event): void => {
                             void handleDragEnd(event).catch(reportSaveError);
                         }}
-                        onDragCancel={handleDragCancel}
+                        onDragCancel={resetState}
                     >
                         <SortableContext items={sortedIds} strategy={verticalListSortingStrategy}>
                             {sortableItems.map(({ id, command, children, collapsed, depth }) => (

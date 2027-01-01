@@ -2,21 +2,18 @@ import { t } from "i18next";
 import { FuzzyMatch, FuzzySuggestModal, setIcon } from "obsidian";
 
 import { ICON_LIST } from "@/data/constants/icons";
-import { SlashCommand } from "@/data/models/SlashCommand";
-import SlashCommanderPlugin from "@/main";
+import type SlashCommanderPlugin from "@/main";
 
 /**
  * Modal for choosing an icon for a command
  * Allows users to search and select from available icons
  */
 export default class ChooseIconModal extends FuzzySuggestModal<string> {
-    private command: SlashCommand | undefined;
-    private onSyncCallback: (() => void) | undefined;
-
-    public constructor(plugin: SlashCommanderPlugin, command?: SlashCommand, onSync?: () => void) {
+    public constructor(
+        plugin: SlashCommanderPlugin,
+        private onSelect: (icon: string) => void
+    ) {
         super(plugin.app);
-        this.command = command;
-        this.onSyncCallback = onSync;
         this.setPlaceholder(t("modals.bind.icon.placeholder"));
 
         this.setInstructions([
@@ -33,15 +30,6 @@ export default class ChooseIconModal extends FuzzySuggestModal<string> {
                 purpose: t("modals.to_cancel"),
             },
         ]);
-    }
-
-    public async awaitSelection(): Promise<string> {
-        this.open();
-        return new Promise((resolve, reject) => {
-            this.onChooseItem = (item): void => resolve(item);
-            this.onClose = (): number =>
-                window.setTimeout(() => reject(new Error("No icon selected")), 0);
-        });
     }
 
     public renderSuggestion(item: FuzzyMatch<string>, el: HTMLElement): void {
@@ -69,11 +57,6 @@ export default class ChooseIconModal extends FuzzySuggestModal<string> {
     }
 
     public onChooseItem(item: string): void {
-        if (this.command) {
-            this.command.icon = item;
-            if (this.onSyncCallback) {
-                this.onSyncCallback();
-            }
-        }
+        this.onSelect(item);
     }
 }

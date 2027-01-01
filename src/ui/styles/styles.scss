@@ -81,19 +81,26 @@
 }
 
 .cmdr-editable {
-    display: inline-block;
+    button.clickable-icon {
+        display: block;
+        max-width: 100%;
+        padding: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font: inherit;
+        color: inherit;
+        opacity: 1;
+    }
 
     input {
         padding: 0;
         border: none;
         height: unset;
+        max-width: 100%;
         background-color: transparent !important;
         border-bottom: 1px solid var(--interactive-accent);
         border-radius: 0;
-    }
-
-    &:hover {
-        background-color: var(--background-modifier-hover);
     }
 }
 
@@ -146,8 +153,10 @@
 
 .cmdr-bindings-header {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     align-items: center;
-    gap: var(--size-4-3);
+    gap: var(--size-2-1) var(--size-4-3);
     margin-bottom: var(--size-4-2);
 
     h2 {
@@ -170,12 +179,10 @@
     margin-top: 12px;
     margin-bottom: 2rem;
     display: flex;
+    flex-wrap: wrap;
+    gap: var(--size-4-2);
     justify-content: center;
     align-items: center;
-
-    .mod-cta {
-        margin: 0 24px;
-    }
 }
 
 .cmdr-viewer-tools-bar {
@@ -433,17 +440,6 @@
     }
 }
 
-.setting-item-control .cmdr-editable {
-    width: 2em;
-    text-align: center;
-
-    input,
-    span {
-        width: 2em;
-        color: var(--text-normal);
-    }
-}
-
 .view-action:not(:last-child) {
     margin-right: var(--cmdr-spacing);
 }
@@ -679,6 +675,8 @@ input.cmdr-menu-input[type="text"] {
     /* Setting item */
     .cmdr-setting-item {
         display: flex;
+        flex-wrap: wrap;
+        row-gap: var(--size-2-2);
         align-items: center;
         padding: 6px 2px;
         width: 100%;
@@ -698,6 +696,8 @@ input.cmdr-menu-input[type="text"] {
 
     /* Setting item info */
     .cmdr-item-info {
+        flex: 1 1 5em;
+        min-width: 0;
         overflow: hidden;
         margin: 0 8px;
         max-width: 350px;
@@ -721,9 +721,10 @@ input.cmdr-menu-input[type="text"] {
 
     /* Setting item control */
     .cmdr-item-control {
-        flex: 1 1 auto;
-        text-align: end;
         display: flex;
+        flex-wrap: wrap;
+        min-width: 0;
+        margin-inline-start: auto;
         justify-content: flex-end;
         align-items: center;
         gap: var(--size-2-1);
