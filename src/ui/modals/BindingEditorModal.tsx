@@ -12,7 +12,7 @@ import {
 import { useSettingStore } from "@/data/stores/useSettingStore";
 import SlashCommanderPlugin from "@/main";
 import { generateUniqueId, isCommandGroup } from "@/services/command";
-import { getDeviceModeInfo, getTriggerModeInfo } from "@/services/utils";
+import { getDeviceModeInfo, getDeviceModes, getTriggerModeInfo } from "@/services/utils";
 
 /**
  * Modal for creating and editing slash commands
@@ -531,29 +531,29 @@ export default class BindingEditorModal extends Modal {
         });
 
         // Create device mode icon preview
-        const { deviceModeIcon } = getDeviceModeInfo(this.deviceMode);
+        const { appId } = this.app;
+        const { deviceModeIcon } = getDeviceModeInfo(this.deviceMode, appId);
         const iconPreview = titleContainer.createDiv({ cls: "cmdr-icon-preview" });
         setIcon(iconPreview, deviceModeIcon);
 
         const select = wrapper.createEl("select", { cls: "dropdown" });
 
-        const options: DeviceMode[] = ["any", "desktop", "mobile"];
+        const options = getDeviceModes(appId);
+        // Keep a binding from another device selected when editing synced settings.
+        if (!options.includes(this.deviceMode)) options.push(this.deviceMode);
         for (const option of options) {
-            const optionEl = select.createEl("option", {
+            select.createEl("option", {
                 value: option,
-                text: t(`bindings.device_mode.${option}`),
+                text: getDeviceModeInfo(option, appId).deviceModeName,
             });
-
-            if (option === this.deviceMode) {
-                optionEl.selected = true;
-            }
         }
+        select.value = this.deviceMode;
 
         select.addEventListener("change", () => {
             this.deviceMode = select.value;
 
             // Update device mode icon
-            const { deviceModeIcon } = getDeviceModeInfo(this.deviceMode);
+            const { deviceModeIcon } = getDeviceModeInfo(this.deviceMode, appId);
             iconPreview.empty();
             setIcon(iconPreview, deviceModeIcon);
         });

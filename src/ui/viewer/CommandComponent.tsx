@@ -49,7 +49,7 @@ export function CommandComponent({
     const isUnavailable = !isCommandGroup(pair) && !cmd;
     const hasPathVisibility = hasPathVisibilityRules(pair);
 
-    const { deviceModeIcon, deviceModeName } = getDeviceModeInfo(pair.mode);
+    const { deviceModeIcon, deviceModeName } = getDeviceModeInfo(pair.mode, plugin.app.appId);
     const { triggerModeIcon, triggerModeName } = getTriggerModeInfo(pair.triggerMode);
 
     const handleEdit = async (): Promise<void> => {

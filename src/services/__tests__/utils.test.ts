@@ -86,10 +86,13 @@ describe("utils", () => {
             expect(info.deviceModeIcon).toBe("cmdr-all-devices");
             expect(info.deviceModeName).toBe("bindings.device_mode.any");
         });
-        it("should return fallback icon and name for unknown mode", () => {
-            const info = getDeviceModeInfo("unknown");
+        it("distinguishes this device from a synced binding on another device", () => {
+            const info = getDeviceModeInfo("device-a", "device-a");
             expect(info.deviceModeIcon).toBe("airplay");
             expect(info.deviceModeName).toBe("bindings.device_mode.this");
+            expect(getDeviceModeInfo("device-a", "device-b").deviceModeName).toBe(
+                "bindings.device_mode.other"
+            );
         });
     });
 

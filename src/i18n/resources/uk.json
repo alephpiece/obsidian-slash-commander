@@ -11,6 +11,7 @@
         "bindings.device_mode.mobile": "Мобільні прилади",
         "bindings.device_mode.this.detail": "Додати команду лише до цього пристрою",
         "bindings.device_mode.this": "Цей пристрій",
+        "bindings.device_mode.other": "Інший пристрій",
         "bindings.device_mode.unavailable": "Ця команда зараз недоступна.",
         "bindings.device_mode.warn": "Увага: Ця команда може не працювати при усіх обставинах.",
         "bindings.group.collapse": "Згорнути",

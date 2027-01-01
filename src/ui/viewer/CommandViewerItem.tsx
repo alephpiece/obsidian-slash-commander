@@ -4,6 +4,7 @@ import { t } from "i18next";
 
 import type { SlashCommand } from "@/data/models/SlashCommand";
 import { useSettingStore } from "@/data/stores/useSettingStore";
+import { getDeviceModes } from "@/services/utils";
 import BindingEditorModal from "@/ui/modals/BindingEditorModal";
 import ChooseIconModal from "@/ui/modals/ChooseIconModal";
 import { reportSaveError } from "@/ui/reportSaveError";
@@ -81,7 +82,7 @@ export function CommandViewerItem({
                     new ChooseIconModal(plugin, (icon) => saveCommand({ icon })).open();
                 }}
                 handleDeviceModeChange={(): void => {
-                    const modes = ["any", "desktop", "mobile", plugin.app.appId];
+                    const modes = getDeviceModes(plugin.app.appId);
                     const nextIndex = (modes.indexOf(command.mode ?? "any") + 1) % modes.length;
                     saveCommand({ mode: modes[nextIndex] });
                 }}
