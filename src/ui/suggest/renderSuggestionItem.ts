@@ -12,7 +12,7 @@ import {
 } from "@/services/command";
 
 function showClippedDescription(this: HTMLElement): void {
-    if (this.scrollHeight > this.clientHeight) {
+    if (this.scrollWidth > this.clientWidth) {
         setTooltip(this, this.getText(), { placement: "right" });
     }
 }

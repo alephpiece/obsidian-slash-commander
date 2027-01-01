@@ -489,14 +489,20 @@ input.cmdr-menu-input[type="text"] {
     opacity: var(--icon-opacity);
 }
 
+.suggestion:has(> .suggestion-item > .cmdr-suggest-item) {
+    max-inline-size: 22em;
+}
+
+.suggestion-item:has(.cmdr-suggest-item-description) {
+    padding-block: var(--size-4-1);
+}
+
 .suggestion-item > .cmdr-suggest-item {
     --cmdr-icon-column: calc(var(--icon-l) + 2px);
     display: grid;
     grid-template-columns: var(--cmdr-icon-column) minmax(0, 1fr);
     column-gap: 0.65em;
     align-items: center;
-    max-width: 25em;
-    margin: 0 auto;
 
     &:has(.cmdr-suggest-item-description) .cmdr-suggest-item-icon {
         --icon-size: var(--cmdr-icon-column);
@@ -509,18 +515,17 @@ input.cmdr-menu-input[type="text"] {
 
     .cmdr-suggest-item-description {
         grid-column: 2;
-        max-inline-size: 21em;
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
         overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         font-size: var(--font-ui-smaller);
+        line-height: 1.25;
         color: var(--text-muted);
-        white-space: normal;
-        overflow-wrap: anywhere;
     }
 
     .cmdr-suggest-item-source {
+        margin-inline-start: 0.15em;
+        font-size: var(--font-ui-small);
         font-style: italic;
         color: var(--text-muted);
     }
@@ -539,10 +544,12 @@ input.cmdr-menu-input[type="text"] {
     }
 
     &.cmdr-suggest-back {
-        grid-template-columns: auto auto minmax(0, 1fr);
-        column-gap: var(--size-4-1);
-        font-size: var(--font-ui-small);
+        grid-template-columns: var(--cmdr-icon-column) auto minmax(0, 1fr);
         white-space: nowrap;
+
+        > span {
+            font-size: var(--font-ui-small);
+        }
 
         .cmdr-suggest-item-icon {
             --icon-size: var(--icon-m);
@@ -551,14 +558,9 @@ input.cmdr-menu-input[type="text"] {
         .cmdr-suggest-group-name {
             margin-inline-start: 0.8em;
             text-align: end;
-            line-height: 1.4;
             color: var(--text-muted);
         }
     }
-}
-
-.suggestion:has(.cmdr-suggest-item-description) .cmdr-suggest-group-name {
-    line-height: 1.6;
 }
 
 .suggestion-item:has(> .cmdr-suggest-back) {
