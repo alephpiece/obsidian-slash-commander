@@ -110,37 +110,21 @@ describe("SlashSuggester", () => {
         });
     });
 
-    it("returns groups for empty queries and filters groups for fuzzy queries", () => {
-        const group = createCommand({
-            action: undefined,
-            id: "test:group",
-            isGroup: true,
-            name: "Group",
-        });
-        const command = createCommand({ id: "test:open", name: "Open note" });
+    it("keeps the configured order when browsing and when search scores tie", () => {
+        const group = createCommand({ name: "Table tools", isGroup: true, action: undefined });
+        const table = createCommand({ id: "table", name: "Table" });
+        const task = createCommand({ id: "task", name: "Task" });
+        const tags = createCommand({ id: "tags", name: "Tags" });
+        getFlatValidCommandsMock.mockReturnValue([group, table, task, tags]);
         const suggester = new SlashSuggester(createPlugin());
-
-        getFlatValidCommandsMock.mockReturnValue([group, command]);
-
-        expect(
+        const suggestions = (query: string) =>
             suggester
-                .getSuggestions({
-                    end: { ch: 1, line: 0 },
-                    query: "",
-                    start: { ch: 0, line: 0 },
-                } as any)
-                .map(({ item }) => item.id)
-        ).toEqual(["test:group", "test:open"]);
+                .getSuggestions({ query, start: { ch: 0, line: 0 } } as EditorSuggestContext)
+                .map(({ item }) => item);
 
-        expect(
-            suggester
-                .getSuggestions({
-                    end: { ch: 5, line: 0 },
-                    query: "open",
-                    start: { ch: 0, line: 0 },
-                } as any)
-                .map(({ item }) => item.id)
-        ).toEqual(["test:open"]);
+        expect(suggestions("")).toEqual([group, table, task, tags]);
+        expect(suggestions("ta")).toEqual([task, tags, table]);
+        expect(suggestions("table")).toEqual([table]);
     });
 
     it("removes the trigger text and executes selected commands", () => {

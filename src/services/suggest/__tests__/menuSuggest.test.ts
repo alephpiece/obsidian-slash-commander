@@ -69,24 +69,20 @@ describe("MenuSuggestionModal", () => {
         );
     });
 
-    it("tracks rendered items from the current suggestion result window", () => {
-        const command = createCommand({ id: "test:open", name: "Open note" });
+    it("ranks commands before applying the visible limit and skips group headings", () => {
         const group = createCommand({
             action: undefined,
             id: "test:group",
             isGroup: true,
-            name: "Open group",
+            name: "Open",
         });
-        const { modal } = createModal([command, group]);
+        const note = createCommand({ id: "test:note", name: "Open note" });
+        const open = createCommand({ id: "test:open", name: "Open" });
+        const { modal } = createModal([group, note, open]);
+        modal.limit = 1;
 
-        expect(modal.getSuggestions("open").map(({ item }) => item.id)).toEqual([
-            "test:open",
-            "test:group",
-        ]);
-        expect(getRenderedItems(modal).map((item) => item.id)).toEqual([
-            "test:open",
-            "test:group",
-        ]);
+        expect(modal.getSuggestions("open").map(({ item }) => item)).toEqual([open, note]);
+        expect(getRenderedItems(modal)).toEqual([open]);
     });
 
     it("executes selected commands and ignores groups", () => {

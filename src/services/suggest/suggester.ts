@@ -14,6 +14,7 @@ import {
 
 import { SlashCommand } from "@/data/models/SlashCommand";
 import SlashCommanderPlugin from "@/main";
+import { matchCommands } from "@/services/search";
 import { renderSuggestionItem } from "@/ui/suggest/renderSuggestionItem";
 
 import { isCommandGroup } from "../command";
@@ -230,7 +231,7 @@ export class MenuSuggestionModal extends SuggestionModal<SlashCommand> {
         // Empty method
     }
     public getSuggestions(query: string): FuzzyMatch<SlashCommand>[] {
-        const suggestions = super.getSuggestions(query);
+        const suggestions = matchCommands(this.items, query);
         this.currentRenderedItems = suggestions.slice(0, this.limit).map(({ item }) => item);
         return suggestions;
     }

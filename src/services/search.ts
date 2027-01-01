@@ -1,3 +1,7 @@
+import { type FuzzyMatch, prepareFuzzySearch } from "obsidian";
+
+import type { SlashCommand } from "@/data/models/SlashCommand";
+
 export type SlashCommandMatch = RegExpMatchArray & {
     indices: {
         groups: {
@@ -28,4 +32,22 @@ export function buildQueryPattern(
         trigger.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
     );
     return new RegExp(`^(?<fullQuery>(?:${escapedTriggers.join("|")})(?<commandQuery>.*))`, "d");
+}
+
+/** Keep the configured order when browsing and for equal Obsidian scores. */
+export function matchCommands(commands: SlashCommand[], query: string): FuzzyMatch<SlashCommand>[] {
+    if (!query) {
+        return commands.map((item) => ({ item, match: { score: 0, matches: [] } }));
+    }
+
+    const search = prepareFuzzySearch(query);
+    const results: FuzzyMatch<SlashCommand>[] = [];
+
+    for (const item of commands) {
+        if (item.isGroup) continue;
+        const match = search(item.name);
+        if (match) results.push({ item, match });
+    }
+
+    return results.sort((a, b) => b.match.score - a.match.score);
 }

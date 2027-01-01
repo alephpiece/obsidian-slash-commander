@@ -7,7 +7,6 @@ import {
     EditorSuggestTriggerInfo,
     FuzzyMatch,
     Notice,
-    prepareFuzzySearch,
     TFile,
 } from "obsidian";
 
@@ -15,7 +14,7 @@ import { SlashCommand } from "@/data/models/SlashCommand";
 import { useSettingStore } from "@/data/stores/useSettingStore";
 import SlashCommanderPlugin from "@/main";
 import { isCommandGroup } from "@/services/command";
-import { SlashCommandMatch } from "@/services/search";
+import { matchCommands, type SlashCommandMatch } from "@/services/search";
 import { renderSuggestionItem } from "@/ui/suggest/renderSuggestionItem";
 
 export class SlashSuggester extends EditorSuggest<FuzzyMatch<SlashCommand>> {
@@ -66,30 +65,11 @@ export class SlashSuggester extends EditorSuggest<FuzzyMatch<SlashCommand>> {
     }
 
     public getSuggestions(context: EditorSuggestContext): FuzzyMatch<SlashCommand>[] {
-        let results: FuzzyMatch<SlashCommand>[];
-
-        const search = prepareFuzzySearch(context.query);
-        const onNewLine = context.start.ch == 0;
         const validCommands = useSettingStore.getState().getFlatValidCommands({
             filePath: context.file?.path ?? this.currentFilePath,
-            onNewLine,
+            onNewLine: context.start.ch === 0,
         });
-
-        if (context.query == "") {
-            // Return the full list
-            results = validCommands.map((scmd) => {
-                return { item: scmd, match: null } as unknown as FuzzyMatch<SlashCommand>;
-            });
-        } else {
-            // Return fuzzy search results without group placeholders
-            results = validCommands
-                .map((scmd) => {
-                    return { item: scmd, match: search(scmd.name) } as FuzzyMatch<SlashCommand>;
-                })
-                .filter(({ match }) => match)
-                .filter(({ item }) => !item.isGroup);
-        }
-
+        const results = matchCommands(validCommands, context.query);
         this.currentRenderedItems = results.slice(0, this.limit).map(({ item }) => item);
         return results;
     }
