@@ -109,6 +109,11 @@ describe("typing a multi-word query", () => {
         expect(edit("前文：/open daily", "后文")).toHaveLength(1);
         edit("前文：/open daily ", "后文");
         const [result] = edit("前文：/open daily n", "后文");
+        expect(result.match.matches).toEqual([
+            [0, 4],
+            [5, 10],
+            [11, 12],
+        ]);
         suggester.selectSuggestion(result);
         expect(editor.replaceRange).toHaveBeenCalledExactlyOnceWith(
             "",

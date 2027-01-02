@@ -9,7 +9,7 @@ import {
     getObsidianCommand,
     isCommandGroup,
 } from "@/services/command";
-import { matchCommands } from "@/services/search";
+import { matchCommands, type WordMatcher } from "@/services/search";
 
 type Suggestion = FuzzyMatch<SlashCommand>;
 
@@ -68,7 +68,7 @@ export class CommandMenu {
         commands: SlashCommand[],
         query: string,
         canNavigate: boolean,
-        acceptsName?: (name: string) => boolean
+        matchWords?: WordMatcher
     ): Suggestion[] {
         this.reset();
         let candidates = commands;
@@ -78,8 +78,7 @@ export class CommandMenu {
             this.searchGroups = candidates.filter(isCommandGroup);
             if (!query) candidates = candidates.filter((item) => !isCommandGroup(item));
         }
-        if (acceptsName) candidates = candidates.filter((item) => acceptsName(item.name));
-        const results = matchCommands(candidates, query);
+        const results = matchCommands(candidates, query, matchWords);
         this.renderedItems = results.slice(0, this.owner.limit).map(({ item }) => item);
         return results;
     }

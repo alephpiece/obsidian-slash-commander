@@ -1,4 +1,4 @@
-import { type FuzzyMatch, prepareFuzzySearch } from "obsidian";
+import { type FuzzyMatch, prepareFuzzySearch, type SearchMatches } from "obsidian";
 
 import type { SlashCommand } from "@/data/models/SlashCommand";
 
@@ -37,21 +37,29 @@ export function findInlineTrigger(before: string, pattern: RegExp): number | nul
     return start;
 }
 
-/** Require a real word for each term before extending a search into the note. */
-export function matchWordPrefixes(query: string): (name: string) => boolean {
-    const terms = query.toLowerCase().split(" ");
+export type WordMatcher = (name: string) => SearchMatches | null;
+
+/** Highlight the same distinct words that allowed the inline search to continue. */
+export function matchWordPrefixes(query: string): WordMatcher {
+    const terms = query.split(" ");
     return (name) => {
-        let index = 0;
-        for (const word of name.toLowerCase().trim().split(/\s+/)) {
-            if (word.startsWith(terms[index])) index++;
-            if (index === terms.length) return true;
+        const matches: SearchMatches = [];
+        for (const word of name.matchAll(/\S+/g)) {
+            const term = terms[matches.length];
+            if (!word[0].toLowerCase().startsWith(term.toLowerCase())) continue;
+            matches.push([word.index, word.index + term.length]);
+            if (matches.length === terms.length) return matches;
         }
-        return false;
+        return null;
     };
 }
 
 /** Keep the configured order when browsing and for equal Obsidian scores. */
-export function matchCommands(commands: SlashCommand[], query: string): FuzzyMatch<SlashCommand>[] {
+export function matchCommands(
+    commands: SlashCommand[],
+    query: string,
+    matchWords?: WordMatcher
+): FuzzyMatch<SlashCommand>[] {
     if (!query) {
         return commands.map((item) => ({ item, match: { score: 0, matches: [] } }));
     }
@@ -61,8 +69,10 @@ export function matchCommands(commands: SlashCommand[], query: string): FuzzyMat
 
     for (const item of commands) {
         if (item.isGroup) continue;
+        const matches = matchWords?.(item.name);
+        if (matches === null) continue;
         const match = search(item.name);
-        if (match) results.push({ item, match });
+        if (match) results.push({ item, match: matches ? { ...match, matches } : match });
     }
 
     return results.sort((a, b) => b.match.score - a.match.score);

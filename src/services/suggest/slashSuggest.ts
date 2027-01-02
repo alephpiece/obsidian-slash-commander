@@ -138,12 +138,12 @@ export class SlashSuggester extends EditorSuggest<FuzzyMatch<SlashCommand>> {
         const canNavigate =
             typeof this.showSuggestions === "function" &&
             typeof this.suggestions?.setSelectedItem === "function";
-        const wordFilter =
+        const matchWords =
             !store.settings.triggerOnlyOnNewLine && context.query.includes(" ")
                 ? matchWordPrefixes(context.query)
                 : undefined;
-        const results = this.menu.getSuggestions(commands, context.query, canNavigate, wordFilter);
-        if (wordFilter && !results.length && this.inline) this.pauseQuery();
+        const results = this.menu.getSuggestions(commands, context.query, canNavigate, matchWords);
+        if (matchWords && !results.length && this.inline) this.pauseQuery();
         return results;
     }
 

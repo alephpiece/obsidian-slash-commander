@@ -42,7 +42,16 @@ Customizable slash command list for [Obsidian](https://obsidian.md).
 
 ### Simple usage
 
-Type `/` in a note to browse your commands. Start typing a name to search across groups.
+Type `/` in a note to browse your commands. By default, you can start at the
+beginning of a line, after whitespace, or after Chinese punctuation such as
+`，` or `：`. Start typing a name to search across groups.
+
+For multi-word names, type the start of each word in order. For example,
+`/ins ta` finds **Insert table**. You can skip words, so `/sea re` finds
+**Search and replace**.
+
+A space closes the menu until the next word matches. Press Esc to end the
+search and keep what you typed.
 
 ![slash-commander-usage](https://github.com/alephpiece/obsidian-slash-commander/assets/22237751/bf30296d-0588-48f0-852f-ef1deaf46e27)
 

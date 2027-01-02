@@ -33,8 +33,18 @@ describe("inline query boundaries", () => {
     it("uses distinct words in order for a continued query", () => {
         const names = ["OpenNotes", "Open note", "Open daily note", "Note open"];
         expect(names.filter(matchWordPrefixes("op no"))).toEqual(["Open note", "Open daily note"]);
-        expect(matchWordPrefixes("Ins Ta")("Insert table")).toBe(true);
-        expect(matchWordPrefixes("a b")("Table")).toBe(false);
+        expect(matchWordPrefixes("a b")("Table")).toBeNull();
+    });
+
+    it("highlights the next word even when its initial occurs in the previous one", () => {
+        expect(matchWordPrefixes("Ins t")("Insert table")).toEqual([
+            [0, 3],
+            [7, 8],
+        ]);
+        expect(matchWordPrefixes("sea re")("Search and replace")).toEqual([
+            [0, 3],
+            [11, 13],
+        ]);
     });
 });
 
