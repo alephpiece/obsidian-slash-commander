@@ -1,4 +1,5 @@
 import "@testing-library/jest-dom/vitest";
+import "@/i18n";
 
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -88,6 +89,19 @@ describe("renderSuggestionItem", () => {
         expect(el.querySelector(".cmdr-suggest-group-name")).toHaveTextContent("Open note");
         expect(el.querySelector(".cmdr-suggest-content")).toBeNull();
         expect(iconCalls.map(({ icon }) => icon)).toEqual([group.icon, "chevron-right"]);
+    });
+
+    it("shows the Back label and the current group name as separate spans", () => {
+        const el = document.createElement("div");
+        renderSuggestionItem(
+            el,
+            plugin,
+            { item: group, match: { matches: [], score: 0 } },
+            { ...menu([group]), group }
+        );
+
+        const labels = el.querySelectorAll(".cmdr-suggest-back > span");
+        expect(Array.from(labels, (label) => label.textContent)).toEqual(["Back", group.name]);
     });
 
     it("labels clipped text on hover and scopes its tooltip to the suggestion menu", () => {

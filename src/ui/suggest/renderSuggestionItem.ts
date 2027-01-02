@@ -63,9 +63,9 @@ export function renderSuggestionItem(
         if (back) {
             el.setAttribute("aria-label", t("suggest.back", { name: item.name }));
             row.addClass("cmdr-suggest-back");
-            row.createEl("span", { text: t("suggest.back_label") });
+            row.createSpan({ text: t("suggest.back_label") });
         }
-        const name = row.createEl("span", { cls: "cmdr-suggest-group-name", text: item.name });
+        const name = row.createSpan({ cls: "cmdr-suggest-group-name", text: item.name });
         name.addEventListener("pointerover", showClippedText);
         if (!back) setIcon(row.createDiv("cmdr-suggest-chevron"), "chevron-right");
         return;
@@ -82,7 +82,7 @@ export function renderSuggestionItem(
     renderMatches(title, item.name, match?.matches ?? null);
 
     if (showSourcesForDuplicates && !isCommandNameUniqueInItems(item, menu.renderedItems)) {
-        title.createEl("span", {
+        title.createSpan({
             cls: "cmdr-suggest-item-source",
             text: ` ${duplicateLabel(plugin, item, command, menu)}`,
         });

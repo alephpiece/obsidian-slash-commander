@@ -55,7 +55,7 @@ export class MenuSuggest {
             coords = this.editor.cursorCoords(true, "window");
         } else if (this.editor.coordsAtPos) {
             const offset = this.editor.posToOffset(cursor);
-            coords = this.editor.cm.coordsAtPos?.(offset) ?? this.editor.coordsAtPos(offset);
+            coords = this.editor.cm?.coordsAtPos?.(offset) ?? this.editor.coordsAtPos(offset);
         } else {
             return;
         }
