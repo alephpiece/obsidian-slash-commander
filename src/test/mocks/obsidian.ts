@@ -1,5 +1,3 @@
-/* eslint-disable @typescript-eslint/no-unused-vars */
-
 type DomOptions =
     | string
     | {
@@ -268,7 +266,7 @@ export class FuzzySuggestModal<T> extends SuggestModal<T> {
     }
 }
 
-export class EditorSuggest<T> {
+export class EditorSuggest {
     public context: EditorSuggestContext | null = null;
     public limit = 100;
     public scope = new Scope();

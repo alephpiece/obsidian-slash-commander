@@ -27,6 +27,11 @@ jobs:
           echo "Invalid release tag: ${GITHUB_REF_NAME}"
           exit 1
         fi
+        if [[ "$GITHUB_REF_NAME" != "$(jq -r .version manifest.json)" ||
+              "$GITHUB_REF_NAME" != "$(jq -r .version package.json)" ]]; then
+          echo "::error::Release tag $GITHUB_REF_NAME must match manifest.json and package.json"
+          exit 1
+        fi
 
     - name: Use Node.js
       uses: actions/setup-node@v7
