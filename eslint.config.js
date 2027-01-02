@@ -1,25 +1,40 @@
 // @ts-check
 
-import eslint from "@eslint/js";
 import eslintReact from "@eslint-react/eslint-plugin";
 import eslintConfigPrettier from "eslint-config-prettier/flat";
+import obsidianmd from "eslint-plugin-obsidianmd";
 import reactHooks from "eslint-plugin-react-hooks";
 import simpleImportSort from "eslint-plugin-simple-import-sort";
 import unusedImports from "eslint-plugin-unused-imports";
-import { defineConfig } from "eslint/config";
+import { defineConfig, globalIgnores } from "eslint/config";
 import tseslint from "typescript-eslint";
 
 export default defineConfig(
-    eslint.configs.recommended,
-    tseslint.configs.recommended,
-    eslintReact.configs["recommended-typescript"],
-    reactHooks.configs.flat.recommended,
+    globalIgnores(["main.js", "dist/", "coverage/", "scripts/", "*.config.*"]),
+    ...obsidianmd.configs.recommended,
     {
+        files: ["manifest.json"],
+        rules: {
+            "obsidianmd/validate-manifest": "error",
+        },
+    },
+    {
+        files: ["src/**/*.{ts,tsx}"],
+        extends: [
+            eslintReact.configs["recommended-typescript"],
+            reactHooks.configs.flat.recommended,
+        ],
         plugins: {
             "simple-import-sort": simpleImportSort,
             "unused-imports": unusedImports,
         },
         rules: {
+            "prefer-const": "error",
+            "@typescript-eslint/ban-ts-comment": "error",
+            "@typescript-eslint/no-explicit-any": "error",
+            "@typescript-eslint/no-require-imports": "error",
+            "@typescript-eslint/no-unused-expressions": "error",
+            "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
             "simple-import-sort/imports": "error",
             "simple-import-sort/exports": "error",
             "unused-imports/no-unused-imports": "error",
@@ -33,10 +48,16 @@ export default defineConfig(
                 version: "detect",
             },
         },
-        ignores: ["dist/", "node_modules/", ".yarn/", "scripts/"],
     },
     {
-        // Type-aware rules that Obsidian's community directory also checks on each release
+        // Partial Obsidian mocks only need the shared type-aware checks below.
+        files: ["src/**/__tests__/**", "src/test/**", "src/**/*.{test,spec}.{ts,tsx}"],
+        extends: [tseslint.configs.disableTypeChecked],
+        rules: {
+            "@typescript-eslint/no-explicit-any": "off",
+        },
+    },
+    {
         files: ["src/**/*.{ts,tsx}"],
         languageOptions: {
             parserOptions: {
@@ -46,16 +67,9 @@ export default defineConfig(
         },
         rules: {
             "@typescript-eslint/no-floating-promises": "error",
-            "@typescript-eslint/no-misused-promises": "error",
             "@typescript-eslint/no-redundant-type-constituents": "error",
             "@typescript-eslint/no-unnecessary-type-assertion": "error",
             "@typescript-eslint/prefer-promise-reject-errors": "error",
-        },
-    },
-    {
-        files: ["src/**/__tests__/**", "src/test/**"],
-        rules: {
-            "@typescript-eslint/no-explicit-any": "off",
         },
     },
     eslintConfigPrettier

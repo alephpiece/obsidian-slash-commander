@@ -8,7 +8,7 @@ import { cloneSlashCommandTree } from "@/data/utils/slashCommand";
 import SlashCommanderPlugin from "@/main";
 import type { CommandVisibilityContext } from "@/services/command";
 import * as CommandService from "@/services/command";
-import { migrateSettings } from "@/services/migrate";
+import { migrateSettings, type StoredSettings } from "@/services/migrate";
 import { buildQueryPattern } from "@/services/search";
 
 interface SettingState {
@@ -113,10 +113,8 @@ export const useSettingStore = create<SettingState>()(
             const { plugin } = get();
             if (!plugin) return;
 
-            const loadedData = await plugin.loadData();
-
-            // Use migration function to handle all configuration updates
-            // This ensures user data is never overwritten unnecessarily
+            // Obsidian returns untyped JSON. The migrator handles partial and legacy settings.
+            const loadedData = (await plugin.loadData()) as StoredSettings | null;
             const settings = await migrateSettings(loadedData, async (updatedSettings) => {
                 await plugin.saveData(updatedSettings);
             });

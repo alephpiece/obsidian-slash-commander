@@ -94,11 +94,17 @@ Use Node.js 22.13 or newer. Corepack uses the pnpm version pinned in `package.js
 ```shell
 corepack enable
 pnpm install
-pnpm dev    # Rebuild on changes
-pnpm build  # Production build
+pnpm dev          # Rebuild on changes
+pnpm lint:check   # Check source, dependencies, manifest, and license
+pnpm build:check  # Run lint, type checking, and tests
+pnpm build        # Production build
 ```
 
 ### Release
+
+The version scripts and the release workflow run `pnpm build:check`. To preview Obsidian's
+automated review before tagging, use **Review branch** in the
+[developer dashboard](https://docs.obsidian.md/community-directory/manage-entry).
 
 Run one of the following commands to bump the version in `package.json`, sync
 `manifest.json`, and create a local commit and tag. The script updates `versions.json`
