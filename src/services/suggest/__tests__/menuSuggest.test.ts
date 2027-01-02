@@ -129,25 +129,21 @@ describe("Command menu", () => {
         expect(app.commands.executeCommandById).toHaveBeenCalledOnce();
     });
 
-    it("distinguishes same-source results after typing from inside a group", () => {
+    it("distinguishes same-source actions in both search and the flat fallback", () => {
         const daily = createCommand();
         const weekly = createCommand({ id: "test:weekly", action: "plugin-one:weekly" });
         const { modal, render } = setup([
             createCommand({ id: "daily", name: "Daily", isGroup: true, children: [daily] }),
             createCommand({ id: "weekly", name: "Weekly", isGroup: true, children: [weekly] }),
         ]);
+        const labels = (query: string) =>
+            modal.getSuggestions(query).map((result) => render(result).textContent);
+        const expected = ["Open note Daily", "Open note Weekly"];
         modal.selectSuggestion(modal.getSuggestions("")[1], enter());
-        expect(modal.getSuggestions("open").map((result) => render(result).textContent)).toEqual([
-            "Open note Daily",
-            "Open note Weekly",
-        ]);
-    });
+        expect(labels("open")).toEqual(expected);
 
-    it("keeps commands reachable when the native chooser cannot refresh groups", () => {
-        const child = createCommand();
-        const { modal } = setup([createCommand({ isGroup: true, children: [child] })]);
         Object.assign(modal, { chooser: undefined });
-        expect(modal.getSuggestions("").map(({ item }) => item)).toEqual([child]);
+        expect(labels("")).toEqual(expected);
     });
 
     it("keeps the native prompt usable when the editor has no cursor geometry", () => {
@@ -187,6 +183,36 @@ describe("Command menu", () => {
         session.open(editor, null);
         expect(coordsAtPos).not.toHaveBeenCalled();
         expect(current().containerEl.classList.contains("cmdr-anchored")).toBe(false);
+    });
+
+    it("measures the restored selection and clears its highlight when the menu is replaced", () => {
+        const { session, current, editor, app } = setup();
+        const highlights = new Map();
+        vi.stubGlobal("CSS", { highlights });
+        vi.stubGlobal(
+            "Highlight",
+            class {
+                constructor(public range: Range) {}
+            }
+        );
+        const text = document.body.appendChild(document.createTextNode("Selected text"));
+        const range = document.createRange();
+        range.selectNodeContents(text);
+        const measured = Object.assign(range.cloneRange(), {
+            getBoundingClientRect: () => new DOMRect(20, 100, 80, 60),
+        });
+        vi.spyOn(range, "cloneRange").mockReturnValue(measured);
+        vi.spyOn(editor, "somethingSelected").mockReturnValueOnce(true);
+        vi.mocked(editor.focus).mockImplementationOnce(() =>
+            document.getSelection()!.addRange(range)
+        );
+
+        session.open(editor, null);
+        expect(current().modalEl.style.getPropertyValue("--cmdr-anchor-y")).toBe("160px");
+        expect(highlights.get("cmdr-target")?.range).toBe(measured);
+        session.open(editor, null);
+        expect(highlights.has("cmdr-target")).toBe(false);
+        expect(app.commands.executeCommandById).not.toHaveBeenCalled();
     });
 
     it("rejects stale confirmation when a query has no results", () => {

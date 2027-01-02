@@ -482,15 +482,17 @@
 
     .cmdr-command-menu {
         --cmdr-panel-width: min(22em + 2 * var(--border-width), 100vw - 24px);
+        // Keep the search field and results on screen if the window shrinks after opening.
+        --cmdr-panel-offset: clamp(0px, var(--cmdr-anchor-y), 100vh - 160px);
         position: fixed;
         margin: 0;
         inset: auto;
-        top: calc(var(--cmdr-anchor-y) + 6px);
+        top: calc(var(--cmdr-panel-offset) + 6px);
         left: clamp(12px, var(--cmdr-anchor-x), 100vw - var(--cmdr-panel-width) - 12px);
         width: var(--cmdr-panel-width);
         min-width: 0;
         height: auto;
-        max-height: min(22em, 100vh - var(--cmdr-anchor-y) - 18px);
+        max-height: min(22em, 100vh - var(--cmdr-panel-offset) - 18px);
         border: var(--border-width) solid var(--background-modifier-border);
         border-radius: var(--radius-m);
         box-shadow: var(--shadow-s);
@@ -498,7 +500,7 @@
 
         &.cmdr-above {
             top: auto;
-            bottom: calc(var(--cmdr-anchor-y) + 6px);
+            bottom: calc(var(--cmdr-panel-offset) + 6px);
         }
 
         .prompt-results {

@@ -47,12 +47,11 @@ export class CommandMenu {
     ): Suggestion[] {
         this.reset();
         let candidates = commands;
-        if (query) {
+        if (query || !canNavigate) {
+            // Both flat views need the parent groups to distinguish same-name actions.
             candidates = getFlattenedCommands(commands);
             this.searchGroups = candidates.filter(isCommandGroup);
-        } else if (!canNavigate) {
-            // Keep actions reachable if the host cannot refresh a group in place.
-            candidates = getFlattenedCommands(commands).filter((item) => !isCommandGroup(item));
+            if (!query) candidates = candidates.filter((item) => !isCommandGroup(item));
         }
         const results = matchCommands(candidates, query);
         this.renderedItems = results.slice(0, this.owner.limit).map(({ item }) => item);
