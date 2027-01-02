@@ -47,7 +47,9 @@ jobs:
       run: |
         pnpm build
         mkdir ${{ env.PLUGIN_NAME }}
-        cp main.js manifest.json styles.css README.md ${{ env.PLUGIN_NAME }}
+        cp --parents main.js manifest.json styles.css README.md README.zh-CN.md \
+          docs/images/*.png badges/coverage-lines.svg badges/coverage-total.svg \
+          ${{ env.PLUGIN_NAME }}/
         zip -r ${{ github.event.repository.name }}-${{ github.ref_name }}.zip ${{ env.PLUGIN_NAME }}
         echo "tag=${{ github.ref_name }}" >> $GITHUB_OUTPUT
 
