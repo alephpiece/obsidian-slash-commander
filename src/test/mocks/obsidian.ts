@@ -216,18 +216,24 @@ export class Modal {
     }
 }
 
-export class SuggestModal<T> {
-    public contentEl = document.createElement("div");
+export class SuggestModal<T> extends Modal {
+    public scope = new Scope();
+    public modalEl = this.contentEl;
     public inputEl = document.createElement("input");
+    public resultContainerEl = document.createElement("div");
     public limit = 100;
 
-    public constructor(public app: any) {}
-
-    public close(): void {
-        // No-op for tests.
+    public constructor(app: any) {
+        super(app);
+        this.contentEl.createDiv().append(this.inputEl);
+        this.contentEl.append(this.resultContainerEl);
     }
 
-    public open(): void {
+    public setPlaceholder(text: string): void {
+        this.inputEl.placeholder = text;
+    }
+
+    public selectActiveSuggestion(_event: Event): void {
         // No-op for tests.
     }
 
@@ -271,36 +277,6 @@ export class EditorSuggest<T> {
     public close(): void {
         // No-op for tests.
     }
-}
-
-export class TextComponent {
-    public inputEl = document.createElement("input") as HTMLInputElement & {
-        setCssStyles: (styles: Partial<CSSStyleDeclaration>) => void;
-    };
-
-    public constructor(containerEl?: HTMLElement) {
-        this.inputEl.setCssStyles = (styles) => {
-            for (const [name, value] of Object.entries(styles)) {
-                if (value !== undefined) {
-                    this.inputEl.style.setProperty(name, String(value));
-                }
-            }
-        };
-        containerEl?.appendChild(this.inputEl);
-    }
-
-    public getValue(): string {
-        return this.inputEl.value;
-    }
-
-    public setValue(value: string): this {
-        this.inputEl.value = value;
-        return this;
-    }
-}
-
-export class MarkdownView {
-    public containerEl = document.createElement("div");
 }
 
 export interface Editor {
