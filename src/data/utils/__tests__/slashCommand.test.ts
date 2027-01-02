@@ -49,9 +49,7 @@ describe("cloneSlashCommandTree", () => {
         expect(cloned[0].children).not.toBe(commands[0].children);
         expect(cloned[0].children?.[0]).not.toBe(commands[0].children?.[0]);
         expect(cloned[0].visibility).not.toBe(commands[0].visibility);
-        expect(cloned[0].visibility?.pathPatterns).not.toBe(
-            commands[0].visibility?.pathPatterns
-        );
+        expect(cloned[0].visibility?.pathPatterns).not.toBe(commands[0].visibility?.pathPatterns);
         expect(cloned[0].visibility?.pathPatterns?.include).not.toBe(
             commands[0].visibility?.pathPatterns?.include
         );
