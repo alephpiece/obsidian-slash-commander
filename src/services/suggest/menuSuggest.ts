@@ -1,89 +1,47 @@
-import { TextComponent } from "obsidian";
+import { t } from "i18next";
+import { type Editor, Notice, type TFile } from "obsidian";
 
-import { Coords, EnhancedEditor } from "@/data/models/Settings";
 import { useSettingStore } from "@/data/stores/useSettingStore";
-import SlashCommanderPlugin from "@/main";
+import type SlashCommanderPlugin from "@/main";
 
-import { MenuSuggestionModal } from "./suggester";
+import { CommandMenuModal } from "./commandMenuModal";
+import { positionMenu } from "./menuPlacement";
 
+/** One editor session owns the menu, even when a command opens another modal. */
 export class MenuSuggest {
-    private plugin: SlashCommanderPlugin;
-    private editor: EnhancedEditor | null;
-    private scrollArea: HTMLDivElement | undefined;
-    private search: TextComponent;
+    private current?: CommandMenuModal;
 
-    public constructor(
-        plugin: SlashCommanderPlugin,
-        editor: EnhancedEditor | null,
-        scrollArea: Element | undefined
-    ) {
-        this.plugin = plugin;
-        this.editor = editor;
-        this.scrollArea = scrollArea as HTMLDivElement | undefined;
-    }
+    public constructor(private readonly plugin: SlashCommanderPlugin) {}
 
-    public open(): void {
-        if (!this.scrollArea || !this.editor || !this.editor.hasFocus()) return;
-
-        this.search = new TextComponent(this.scrollArea);
-
-        this.search.inputEl.addEventListener("blur", () => this.editor?.focus());
-
-        // Cursor position
-        const cursor = this.editor.getCursor("from");
-
-        // Filter suggestions and open the menu modal
-        const onNewLine = cursor.ch == 0;
-        const validCommands = useSettingStore.getState().getVisibleCommands({
-            filePath: this.plugin.app.workspace.getActiveFile()?.path ?? null,
-            onNewLine,
+    public open(editor: Editor, file: TFile | null): void {
+        this.close();
+        const { app } = this.plugin;
+        const items = useSettingStore.getState().getVisibleCommands({
+            filePath: file?.path ?? null,
+            onNewLine: editor.getCursor("from").ch === 0,
         });
+        const modal = new CommandMenuModal(this.plugin, items, (item) => {
+            clearHighlight?.();
+            if (this.current !== modal) return;
+            this.current = undefined;
+            const active = app.workspace.activeEditor;
+            if (active?.editor !== editor || active.file !== file) return;
 
-        const modal = new MenuSuggestionModal(this.plugin, this.search, validCommands);
-
+            // The editor owns the selection. Re-focus it before dispatch, never
+            // after a command that might have opened a dialog or changed files.
+            editor.focus();
+            if (!item) return;
+            if (item.action) app.commands.executeCommandById(item.action);
+            else new Notice(t("suggest.invalid_command"));
+        });
+        const clearHighlight = positionMenu(modal, editor);
+        this.current = modal;
         modal.open();
-
-        const { height: menuHeight } = this.search.inputEl.getBoundingClientRect();
-        const { width: menuWidth } = modal.suggestEl.getBoundingClientRect();
-
-        // Figure out the popover position
-        // Credits go to https://github.com/Jambo2018/notion-assistant-plugin
-        // and https://github.com/chetachiezikeuzor/Highlightr-Plugin
-        let coords: Coords;
-
-        if (this.editor.cursorCoords) {
-            coords = this.editor.cursorCoords(true, "window");
-        } else if (this.editor.coordsAtPos) {
-            const offset = this.editor.posToOffset(cursor);
-            coords = this.editor.cm?.coordsAtPos?.(offset) ?? this.editor.coordsAtPos(offset);
-        } else {
-            return;
-        }
-
-        const scrollRect = this.scrollArea.getBoundingClientRect();
-
-        let top = coords.top,
-            left = coords.right;
-        top += this.scrollArea.scrollTop - scrollRect.top;
-        left -= scrollRect.left;
-
-        const rightDis = left + menuWidth - scrollRect.width;
-        if (rightDis > 0) {
-            left -= rightDis;
-        }
-
-        const upDis = top + menuHeight - this.scrollArea.scrollTop - this.scrollArea.clientHeight;
-        if (upDis > 0) {
-            this.scrollArea.scrollTo(0, this.scrollArea.scrollTop + upDis);
-        }
-
-        this.search.inputEl.setCssStyles({ top: `${top}px`, left: `${left}px` });
-
-        // Focus on the input box
-        this.search.inputEl.focus();
     }
 
     public close(): void {
-        this.search?.inputEl?.remove();
+        const previous = this.current;
+        this.current = undefined;
+        previous?.close();
     }
 }

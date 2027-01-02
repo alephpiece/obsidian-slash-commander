@@ -1,5 +1,3 @@
-import type { Editor } from "obsidian";
-
 import type { SlashCommand } from "@/data/models/SlashCommand";
 
 export interface CommanderSettings {
@@ -14,22 +12,4 @@ export interface CommanderSettings {
     triggerOnlyOnNewLine: boolean;
     queryPattern: RegExp;
     bindings: SlashCommand[];
-}
-
-export interface MenuSuggestion {
-    pair: SlashCommand;
-    element: HTMLDivElement;
-}
-
-export type EnhancedEditor = Editor & {
-    cursorCoords?(start: boolean, mode: "window"): Coords;
-    coordsAtPos?(offset: number): Coords;
-    cm?: { coordsAtPos?(offset: number): Coords | null };
-};
-
-export interface Coords {
-    top: number;
-    left: number;
-    right: number;
-    bottom: number;
 }

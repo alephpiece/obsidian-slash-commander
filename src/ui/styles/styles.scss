@@ -469,15 +469,93 @@
     }
 }
 
-.suggestion-container.cmdr-menu {
-    width: unset;
+::highlight(cmdr-target) {
+    background-color: var(--text-selection);
 }
 
-input.cmdr-menu-input[type="text"] {
-    position: absolute;
-    opacity: 0;
-    max-width: 0;
-    padding: 0;
+// Keep the native backdrop for dismissal without clicking through to the note.
+.modal-container.cmdr-anchored {
+    .modal-bg {
+        background: transparent;
+        backdrop-filter: none;
+    }
+
+    .cmdr-command-menu {
+        --cmdr-panel-width: min(22em + 2 * var(--border-width), 100vw - 24px);
+        // Keep the search field and results on screen if the window shrinks after opening.
+        --cmdr-panel-offset: clamp(0px, var(--cmdr-anchor-y), 100vh - 160px);
+        position: fixed;
+        margin: 0;
+        inset: auto;
+        top: calc(var(--cmdr-panel-offset) + 6px);
+        left: clamp(12px, var(--cmdr-anchor-x), 100vw - var(--cmdr-panel-width) - 12px);
+        width: var(--cmdr-panel-width);
+        min-width: 0;
+        height: auto;
+        max-height: min(22em, 100vh - var(--cmdr-panel-offset) - 18px);
+        border: var(--border-width) solid var(--background-modifier-border);
+        border-radius: var(--radius-m);
+        box-shadow: var(--shadow-s);
+        overflow: hidden;
+
+        &.cmdr-above {
+            top: auto;
+            bottom: calc(var(--cmdr-panel-offset) + 6px);
+        }
+
+        .prompt-results {
+            padding: var(--size-2-3);
+            min-height: 0;
+            scroll-padding: var(--size-2-3);
+        }
+
+        .suggestion-item {
+            padding-inline: var(--size-4-3);
+        }
+
+        .cmdr-query-bar {
+            flex: none;
+            display: flex;
+            align-items: center;
+            border-bottom: var(--border-width) solid var(--background-modifier-border);
+            padding-inline: calc(var(--size-2-3) + var(--size-4-3)) var(--size-4-3);
+            gap: 0.65em;
+        }
+
+        // Keep the input next to the selection as the results grow and shrink.
+        &.cmdr-above .cmdr-query-bar {
+            order: 1;
+            border-top: var(--border-width) solid var(--background-modifier-border);
+            border-bottom: none;
+        }
+
+        // Leave a line for a horizontal IME candidate window without moving the input.
+        &.cmdr-composing:not(.cmdr-above) .cmdr-query-bar {
+            margin-block-end: 2rem;
+        }
+
+        .cmdr-query-bar:has(input:placeholder-shown) .search-input-clear-button {
+            display: none;
+        }
+
+        .cmdr-query-icon {
+            --icon-size: var(--icon-m);
+            color: var(--text-muted);
+            order: -1;
+            display: flex;
+            justify-content: center;
+            flex: 0 0 calc(var(--icon-l) + 2px);
+        }
+
+        input.prompt-input {
+            height: 2.4em;
+            font-size: var(--font-ui-medium);
+            padding: 0;
+            padding-inline-end: 1.75em;
+            min-width: 0;
+            border: none;
+        }
+    }
 }
 
 .cmdr-suggest-item-icon {
@@ -583,17 +661,6 @@ body:not(:has(.cmdr-suggest-item [aria-label])) > .cmdr-suggest-tooltip {
         inset: auto var(--size-4-1) -4px;
         height: var(--border-width);
         background-color: var(--background-modifier-border);
-    }
-}
-
-.cmdr-standalone-menu {
-    overflow: scroll;
-}
-
-.cmdr-standalone-menu-item {
-    margin-left: 6px;
-    &:hover {
-        background-color: var(--background-modifier-hover);
     }
 }
 

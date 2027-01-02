@@ -40,10 +40,19 @@ export class CommandMenu {
         return this.parents[this.parents.length - 1]?.group;
     }
 
-    public getSuggestions(commands: SlashCommand[], query: string): Suggestion[] {
+    public getSuggestions(
+        commands: SlashCommand[],
+        query: string,
+        canNavigate: boolean
+    ): Suggestion[] {
         this.reset();
-        const candidates = query ? getFlattenedCommands(commands) : commands;
-        if (query) this.searchGroups = candidates.filter(isCommandGroup);
+        let candidates = commands;
+        if (query || !canNavigate) {
+            // Both flat views need the parent groups to distinguish same-name actions.
+            candidates = getFlattenedCommands(commands);
+            this.searchGroups = candidates.filter(isCommandGroup);
+            if (!query) candidates = candidates.filter((item) => !isCommandGroup(item));
+        }
         const results = matchCommands(candidates, query);
         this.renderedItems = results.slice(0, this.owner.limit).map(({ item }) => item);
         return results;

@@ -13,7 +13,6 @@ import {
 import { SlashCommand } from "@/data/models/SlashCommand";
 import { useSettingStore } from "@/data/stores/useSettingStore";
 import SlashCommanderPlugin from "@/main";
-import { getFlattenedCommands, isCommandGroup } from "@/services/command";
 import type { SlashCommandMatch } from "@/services/search";
 import { renderSuggestionItem } from "@/ui/suggest/renderSuggestionItem";
 
@@ -83,17 +82,14 @@ export class SlashSuggester extends EditorSuggest<FuzzyMatch<SlashCommand>> {
     }
 
     public getSuggestions(context: EditorSuggestContext): FuzzyMatch<SlashCommand>[] {
-        let commands = useSettingStore.getState().getVisibleCommands({
+        const commands = useSettingStore.getState().getVisibleCommands({
             filePath: context.file?.path ?? this.currentFilePath,
             onNewLine: context.start.ch === 0,
         });
         const canNavigate =
             typeof this.showSuggestions === "function" &&
             typeof this.suggestions?.setSelectedItem === "function";
-        if (!context.query && !canNavigate) {
-            commands = getFlattenedCommands(commands).filter((item) => !isCommandGroup(item));
-        }
-        return this.menu.getSuggestions(commands, context.query);
+        return this.menu.getSuggestions(commands, context.query, canNavigate);
     }
 
     public selectSuggestion(
