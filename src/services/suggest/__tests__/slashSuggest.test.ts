@@ -1,7 +1,11 @@
 import type { EditorSuggestContext } from "obsidian";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const getVisibleCommandsMock = vi.fn();
+const settings = {
+    queryPattern: buildQueryPattern("/", [], false),
+    triggerOnlyOnNewLine: false,
+};
 
 vi.mock("i18next", () => ({ t: (key: string) => key }));
 
@@ -9,15 +13,13 @@ vi.mock("@/data/stores/useSettingStore", () => ({
     useSettingStore: {
         getState: () => ({
             getVisibleCommands: getVisibleCommandsMock,
-            settings: {
-                queryPattern: new RegExp("^(?<fullQuery>/(?<commandQuery>.*))", "d"),
-                triggerOnlyOnNewLine: false,
-            },
+            settings,
         }),
     },
 }));
 
 import { SlashCommand } from "@/data/models/SlashCommand";
+import { buildQueryPattern } from "@/services/search";
 import { noticeMessages } from "@/test/mocks/obsidian";
 
 import { SlashSuggester } from "../slashSuggest";
@@ -34,6 +36,7 @@ function createCommand(overrides: Partial<SlashCommand> = {}): SlashCommand {
 
 function createPlugin() {
     return {
+        register: vi.fn(),
         app: {
             workspace: { activeEditor: null },
             keymap: { pushScope: vi.fn(), popScope: vi.fn() },
@@ -64,6 +67,104 @@ function setupTrigger(query = "rename") {
     const confirm = () => suggester.selectSuggestion(result);
     return { plugin, suggester, editor, confirm };
 }
+
+// Obsidian closes the popover when onTrigger returns null or there are no results.
+function setupTyping() {
+    const plugin = createPlugin();
+    const suggester = new SlashSuggester(plugin);
+    let line = "";
+    const editor = { getLine: () => line, replaceRange: vi.fn() };
+    plugin.app.workspace.activeEditor = { editor, file: null };
+    getVisibleCommandsMock.mockReturnValue([createCommand({ name: "Open daily note" })]);
+    const edit = (before: string, after = "") => {
+        line = before + after;
+        const trigger = suggester.onTrigger({ line: 0, ch: before.length }, editor as any, null);
+        suggester.context = trigger
+            ? ({ ...trigger, editor, file: null } as unknown as EditorSuggestContext)
+            : null;
+        const results = suggester.context ? suggester.getSuggestions(suggester.context) : [];
+        if (!results.length) {
+            suggester.close();
+            suggester.context = null;
+        }
+        return results;
+    };
+    return { editor, edit, suggester };
+}
+
+describe("typing a multi-word query", () => {
+    beforeEach(() => vi.stubGlobal("activeDocument", document));
+    afterEach(() => {
+        vi.unstubAllGlobals();
+        settings.triggerOnlyOnNewLine = false;
+        settings.queryPattern = buildQueryPattern("/", [], false);
+    });
+
+    it("resumes across single spaces and consumes only the confirmed query", () => {
+        const { edit, editor, suggester } = setupTyping();
+        edit("前文：/open", "后文");
+        expect(edit("前文：/open ", "后文")).toEqual([]);
+        edit("前文：/open daily", "后文");
+        edit("前文：/open daily ", "后文");
+        expect(edit("前文：/open daily", "后文")).toHaveLength(1);
+        edit("前文：/open daily ", "后文");
+        const [result] = edit("前文：/open daily n", "后文");
+        suggester.selectSuggestion(result);
+        expect(editor.replaceRange).toHaveBeenCalledExactlyOnceWith(
+            "",
+            { line: 0, ch: 3 },
+            { line: 0, ch: 16 }
+        );
+    });
+
+    it("respects Escape, a second space and a new trigger", () => {
+        const { edit, suggester } = setupTyping();
+        edit("/open");
+        edit("/open ");
+        document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+        expect(edit("/open d")).toEqual([]);
+        edit("/open");
+        edit("/open ");
+        expect(edit("/open  ")).toEqual([]);
+        expect(edit("/open  d")).toEqual([]);
+        edit("/open");
+        edit("/open ");
+        edit("/open /open");
+        expect(suggester.context?.start.ch).toBe(6);
+    });
+
+    it("allows immediate correction of a typo, not a search through later prose", () => {
+        const { edit } = setupTyping();
+        edit("/open");
+        edit("/open ");
+        edit("/open d");
+        expect(edit("/open dx")).toEqual([]);
+        expect(edit("/open d")).toHaveLength(1);
+        expect(edit("/open dx")).toEqual([]);
+        expect(edit("/open dx now")).toEqual([]);
+        expect(edit("/open d")).toEqual([]);
+    });
+
+    it("does not absorb existing text by moving the cursor or accepting a stale result", () => {
+        const { edit, editor, suggester } = setupTyping();
+        edit("/open", " daily");
+        edit("/open ", "daily");
+        expect(edit("/open d", "aily")).toEqual([]);
+        const [result] = edit("/open");
+        editor.getLine = () => "ordinary text";
+        suggester.selectSuggestion(result);
+        expect(editor.replaceRange).not.toHaveBeenCalled();
+    });
+
+    it("preserves the line-start-only mode, including a literal space trigger", () => {
+        const { edit, suggester } = setupTyping();
+        settings.triggerOnlyOnNewLine = true;
+        settings.queryPattern = buildQueryPattern(" ", [], false);
+        expect(edit(" open daily")).toHaveLength(1);
+        expect(suggester.context?.start.ch).toBe(0);
+        expect(edit("note open daily")).toEqual([]);
+    });
+});
 
 describe("SlashSuggester", () => {
     beforeEach(() => {

@@ -1,6 +1,42 @@
 import { describe, expect, it } from "vitest";
 
-import { buildQueryPattern } from "../search";
+import { buildQueryPattern, findInlineTrigger, matchWordPrefixes } from "../search";
+
+describe("inline query boundaries", () => {
+    const pattern = buildQueryPattern("/", ["!!", "、"], true);
+
+    it("uses the last explicit start and keeps custom triggers intact", () => {
+        for (const prefix of ["", "note ", "\t", "正文　", "正文：", "/old，", "好！"]) {
+            expect(findInlineTrigger(prefix + "/table", pattern)).toBe(prefix.length);
+        }
+        expect(findInlineTrigger("正文。!!note", pattern)).toBe(3);
+        expect(findInlineTrigger("正文：、表", pattern)).toBe(3);
+        expect(findInlineTrigger("！！open", buildQueryPattern("！！", ["！"], true))).toBe(0);
+    });
+
+    it("does not look back through prose, links or paths to start a new search", () => {
+        for (const line of [
+            "and/or",
+            "2027/01/02",
+            "收入/支出",
+            "资料/表格",
+            "https://例子/表",
+            "../notes",
+            "[text](/file)",
+            "[[目录/表",
+            "old /open note",
+        ]) {
+            expect(findInlineTrigger(line, pattern)).toBeNull();
+        }
+    });
+
+    it("uses distinct words in order for a continued query", () => {
+        const names = ["OpenNotes", "Open note", "Open daily note", "Note open"];
+        expect(names.filter(matchWordPrefixes("op no"))).toEqual(["Open note", "Open daily note"]);
+        expect(matchWordPrefixes("Ins Ta")("Insert table")).toBe(true);
+        expect(matchWordPrefixes("a b")("Table")).toBe(false);
+    });
+});
 
 describe("buildQueryPattern", () => {
     describe("mainTrigger only", () => {

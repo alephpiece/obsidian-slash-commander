@@ -67,7 +67,8 @@ export class CommandMenu {
     public getSuggestions(
         commands: SlashCommand[],
         query: string,
-        canNavigate: boolean
+        canNavigate: boolean,
+        acceptsName?: (name: string) => boolean
     ): Suggestion[] {
         this.reset();
         let candidates = commands;
@@ -77,6 +78,7 @@ export class CommandMenu {
             this.searchGroups = candidates.filter(isCommandGroup);
             if (!query) candidates = candidates.filter((item) => !isCommandGroup(item));
         }
+        if (acceptsName) candidates = candidates.filter((item) => acceptsName(item.name));
         const results = matchCommands(candidates, query);
         this.renderedItems = results.slice(0, this.owner.limit).map(({ item }) => item);
         return results;
