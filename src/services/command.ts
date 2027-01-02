@@ -17,6 +17,9 @@ export interface CommandVisibilityContext {
      * Undefined means trigger mode should not be considered.
      */
     onNewLine?: boolean;
+
+    /** Only check the live editor when there is no trigger text in the note. */
+    checkAvailability?: boolean;
 }
 
 // Match Obsidian vault paths after normalizing separators to forward slashes.
@@ -81,14 +84,16 @@ export function getObsidianCommand(
     return plugin.app.commands.commands[scmd.action ?? ""] ?? null;
 }
 
-/**
- * Check if a command is valid for suggestions
- */
-export function isValidSuggestItem(plugin: SlashCommanderPlugin, scmd: SlashCommand): boolean {
-    return (
-        isCommandActive(plugin, scmd) &&
-        (!!getObsidianCommand(plugin, scmd) || isCommandGroup(scmd))
-    );
+/** Ask Obsidian about a registered command without running it. */
+export function canExecuteCommand(plugin: SlashCommanderPlugin, command: Command): boolean {
+    try {
+        // The host wraps editor callbacks at registration. Older hosts may
+        // lack this undocumented check, in which case keep registered actions.
+        return plugin.app.commands.canExecute?.(command) !== false;
+    } catch {
+        // One plugin's broken check must not prevent opening the rest of the menu.
+        return false;
+    }
 }
 
 /**
@@ -247,6 +252,8 @@ export function getVisibleCommands(
 ): SlashCommand[] {
     if (!plugin) return [];
 
+    // An action may appear under several names or groups. Check it once per opening.
+    const availability = context.checkAvailability ? new Map<Command, boolean>() : undefined;
     const collectVisibleCommands = (cmds: SlashCommand[]): SlashCommand[] => {
         const result: SlashCommand[] = [];
 
@@ -265,9 +272,14 @@ export function getVisibleCommands(
                 continue;
             }
 
-            if (isValidSuggestItem(plugin, cmd)) {
-                result.push(cmd);
+            const action = getObsidianCommand(plugin, cmd);
+            if (!action) continue;
+            if (availability) {
+                const enabled = availability.get(action) ?? canExecuteCommand(plugin, action);
+                availability.set(action, enabled);
+                if (!enabled) continue;
             }
+            result.push(cmd);
         }
 
         return result;

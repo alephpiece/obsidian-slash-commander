@@ -95,7 +95,7 @@
         "suggest.back": "Back from “{{name}}”",
         "suggest.back_label": "Back",
         "suggest.no_matches": "No matches found",
-        "suggest.invalid_command": "Invalid command",
+        "suggest.unavailable": "“{{name}}” is not available here",
         "triggers.command.detail": "Type these characters to open the command menu. Clear all triggers to turn off automatic suggestions.",
         "triggers.command.title": "Command trigger",
         "triggers.conflict.detail": "Choose a different trigger or disable the built-in Slash commands plugin.",

@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const getVisibleCommandsMock = vi.fn();
 
+vi.mock("i18next", () => ({ t: (key: string) => key }));
+
 vi.mock("@/data/stores/useSettingStore", () => ({
     useSettingStore: {
         getState: () => ({
@@ -16,6 +18,7 @@ vi.mock("@/data/stores/useSettingStore", () => ({
 }));
 
 import { SlashCommand } from "@/data/models/SlashCommand";
+import { noticeMessages } from "@/test/mocks/obsidian";
 
 import { SlashSuggester } from "../slashSuggest";
 
@@ -32,6 +35,7 @@ function createCommand(overrides: Partial<SlashCommand> = {}): SlashCommand {
 function createPlugin() {
     return {
         app: {
+            workspace: { activeEditor: null },
             keymap: { pushScope: vi.fn(), popScope: vi.fn() },
             commands: {
                 commands: {
@@ -43,9 +47,28 @@ function createPlugin() {
     } as any;
 }
 
+function setupTrigger(query = "rename") {
+    const plugin = createPlugin();
+    const suggester = new SlashSuggester(plugin);
+    const editor = { replaceRange: vi.fn() };
+    plugin.app.workspace.activeEditor = { editor, file: null };
+    suggester.context = {
+        editor,
+        start: { line: 0, ch: 0 },
+        end: { line: 0, ch: query.length + 1 },
+        file: null,
+        query,
+    } as unknown as EditorSuggestContext;
+    getVisibleCommandsMock.mockReturnValue([createCommand({ name: "Rename heading" })]);
+    const [result] = suggester.getSuggestions(suggester.context);
+    const confirm = () => suggester.selectSuggestion(result);
+    return { plugin, suggester, editor, confirm };
+}
+
 describe("SlashSuggester", () => {
     beforeEach(() => {
         getVisibleCommandsMock.mockReset();
+        noticeMessages.length = 0;
     });
 
     it("detects inline slash queries and remembers the active file path", () => {
@@ -136,26 +159,52 @@ describe("SlashSuggester", () => {
         expect(suggestions("table")).toEqual([table]);
     });
 
-    it("removes the trigger text and executes selected commands", () => {
-        const plugin = createPlugin();
-        const suggester = new SlashSuggester(plugin);
-        const replaceRange = vi.fn();
+    it("checks the chosen command after removing the typed trigger", () => {
+        const { plugin, editor, confirm } = setupTrigger();
+        const commands = plugin.app.commands;
+        commands.canExecute = vi.fn(() => editor.replaceRange.mock.calls.length === 1);
+        confirm();
+        expect(editor.replaceRange).toHaveBeenCalledExactlyOnceWith(
+            "",
+            { ch: 0, line: 0 },
+            { ch: 7, line: 0 }
+        );
+        expect(commands.canExecute).toHaveBeenCalledOnce();
+        expect(commands.executeCommandById).toHaveBeenCalledExactlyOnceWith("test:command");
+    });
 
-        suggester.context = {
-            editor: { replaceRange },
-            end: { ch: 6, line: 0 },
-            file: null,
-            query: "open",
-            start: { ch: 0, line: 0 },
-        } as any;
+    it("reports an unavailable choice without trying to run it or rewriting the query", () => {
+        const { plugin, editor, confirm } = setupTrigger();
+        plugin.app.commands.canExecute = () => false;
+        confirm();
+        expect(editor.replaceRange).toHaveBeenCalledOnce();
+        expect(plugin.app.commands.executeCommandById).not.toHaveBeenCalled();
+        expect(noticeMessages).toEqual(["suggest.unavailable"]);
+    });
 
-        suggester.selectSuggestion({
-            item: createCommand({ action: "test:open" }),
-            match: null,
-        } as any);
+    it("leaves the query intact if the command was unregistered", () => {
+        const { plugin, editor, confirm } = setupTrigger();
+        delete plugin.app.commands.commands["test:command"];
+        confirm();
+        expect(editor.replaceRange).not.toHaveBeenCalled();
+        expect(plugin.app.commands.executeCommandById).not.toHaveBeenCalled();
+        expect(noticeMessages).toEqual(["suggest.unavailable"]);
+    });
 
-        expect(replaceRange).toHaveBeenCalledWith("", { ch: 0, line: 0 }, { ch: 6, line: 0 });
-        expect(plugin.app.commands.executeCommandById).toHaveBeenCalledWith("test:open");
+    it("leaves both editors alone after switching panes", () => {
+        const { plugin, editor, confirm } = setupTrigger();
+        plugin.app.workspace.activeEditor = { editor: {}, file: null };
+        confirm();
+        expect(editor.replaceRange).not.toHaveBeenCalled();
+        expect(plugin.app.commands.executeCommandById).not.toHaveBeenCalled();
+    });
+
+    it("ignores the previous result when the current query has no matches", () => {
+        const { plugin, suggester, editor, confirm } = setupTrigger();
+        expect(suggester.getSuggestions({ ...suggester.context!, query: "renamex" })).toEqual([]);
+        confirm();
+        expect(editor.replaceRange).not.toHaveBeenCalled();
+        expect(plugin.app.commands.executeCommandById).not.toHaveBeenCalled();
     });
 
     it("browses a group without consuming the trigger and searches across groups on input", () => {
@@ -192,22 +241,15 @@ describe("SlashSuggester", () => {
     });
 
     it("requires a fresh Enter press to run the first command after opening a group", () => {
-        const plugin = createPlugin();
-        const suggester = new SlashSuggester(plugin);
-        const replaceRange = vi.fn();
+        const { plugin, suggester, editor } = setupTrigger("");
+        const { replaceRange } = editor;
         const showSuggestions = vi.fn();
         Object.assign(suggester, { showSuggestions, suggestions: { setSelectedItem: vi.fn() } });
-        suggester.context = {
-            editor: { replaceRange },
-            query: "",
-            start: { line: 0, ch: 0 },
-            end: { line: 0, ch: 1 },
-        } as unknown as EditorSuggestContext;
         const child = createCommand();
         getVisibleCommandsMock.mockReturnValue([
             createCommand({ id: "group", isGroup: true, children: [child] }),
         ]);
-        const [group] = suggester.getSuggestions(suggester.context);
+        const [group] = suggester.getSuggestions(suggester.context!);
         suggester.selectSuggestion(group, new KeyboardEvent("keydown", { key: "Enter" }));
         const first = showSuggestions.mock.calls[0][0][1];
         suggester.selectSuggestion(

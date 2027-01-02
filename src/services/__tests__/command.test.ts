@@ -269,6 +269,28 @@ describe("command visibility", () => {
 });
 
 describe("command availability", () => {
+    it("checks only visible actions once per opening and drops groups with no usable children", () => {
+        const rename = createCommand({ action: "editor:rename-heading" });
+        const alias = createCommand({ action: rename.action, id: "alias" });
+        const group = createCommand({ id: "group", isGroup: true, children: [alias] });
+        const hidden = createCommand({ action: "hidden", mode: "mobile" });
+        const plugin = createPlugin([rename, hidden]);
+        const check = vi.fn(() => false);
+        plugin.app.commands.canExecute = check;
+        const items = [rename, group, hidden];
+
+        // A typed trigger can temporarily invalidate the heading.
+        expect(getVisibleCommands(plugin, items)).toEqual([rename, group]);
+        expect(check).not.toHaveBeenCalled();
+
+        const context = { checkAvailability: true };
+        expect(getVisibleCommands(plugin, items, context)).toEqual([]);
+        expect(check).toHaveBeenCalledExactlyOnceWith(plugin.app.commands.commands[rename.action!]);
+        check.mockReturnValue(true);
+        expect(getVisibleCommands(plugin, items, context)).toEqual([rename, group]);
+        expect(check).toHaveBeenCalledTimes(2);
+    });
+
     it("filters inactive device modes and unregistered command actions", () => {
         const desktop = createCommand({
             id: "test:desktop",
@@ -303,6 +325,21 @@ describe("command availability", () => {
             "test:desktop",
             "test:current-app",
         ]);
+    });
+
+    it("keeps registered actions on hosts without a check and isolates a failing check", () => {
+        const first = createCommand();
+        const second = createCommand({ id: "second", action: "second" });
+        const items = [first, second];
+        const plugin = createPlugin(items);
+        const context = { checkAvailability: true };
+        expect(getVisibleCommands(plugin, items, context)).toEqual(items);
+
+        plugin.app.commands.canExecute = (command) => {
+            if (command.id === first.action) throw new Error("Broken check");
+            return true;
+        };
+        expect(getVisibleCommands(plugin, items, context)).toEqual([second]);
     });
 
     it("evaluates command device modes against the current app context", () => {

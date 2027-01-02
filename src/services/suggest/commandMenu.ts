@@ -1,10 +1,34 @@
-import { type App, type FuzzyMatch, Scope } from "obsidian";
+import { t } from "i18next";
+import { type App, type EditorSuggestContext, type FuzzyMatch, Notice, Scope } from "obsidian";
 
 import type { SlashCommand } from "@/data/models/SlashCommand";
-import { getFlattenedCommands, isCommandGroup } from "@/services/command";
+import type SlashCommanderPlugin from "@/main";
+import {
+    canExecuteCommand,
+    getFlattenedCommands,
+    getObsidianCommand,
+    isCommandGroup,
+} from "@/services/command";
 import { matchCommands } from "@/services/search";
 
 type Suggestion = FuzzyMatch<SlashCommand>;
+
+/** Confirm against the text the command will actually see. */
+export function runMenuCommand(
+    plugin: SlashCommanderPlugin,
+    item: SlashCommand,
+    trigger?: EditorSuggestContext
+): void {
+    const command = getObsidianCommand(plugin, item);
+    // Leave the query alone if the action disappeared. Otherwise consume it
+    // before checking, since a prefix like /rename can turn a heading into text.
+    if (command && trigger) trigger.editor.replaceRange("", trigger.start, trigger.end);
+    if (!command || !canExecuteCommand(plugin, command)) {
+        new Notice(t("suggest.unavailable", { name: item.name }));
+        return;
+    }
+    plugin.app.commands.executeCommandById(command.id);
+}
 
 /** A group is a browsing choice. Typing always starts a search across the visible tree. */
 export class CommandMenu {
@@ -63,6 +87,7 @@ export class CommandMenu {
         { item }: Suggestion,
         event?: KeyboardEvent | MouseEvent
     ): SlashCommand | undefined {
+        if (!this.renderedItems.includes(item)) return;
         // Holding the key that opened a group must not confirm its first child.
         if (event && "repeat" in event && event.repeat) return;
         if (!isCommandGroup(item)) return item;

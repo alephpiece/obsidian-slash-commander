@@ -14,6 +14,7 @@ declare module "obsidian" {
             commands: {
                 [id: string]: Command;
             };
+            canExecute?: (command: Command) => boolean;
             executeCommandById: (id: string) => void;
         };
         plugins: {
