@@ -23,31 +23,12 @@ async function handleRestoreDefault(): Promise<void> {
     if (choice === "confirm") await restoreDefault();
 }
 
-function RestoreButton(): ReactElement {
+export function AddCommandButton(): ReactElement {
     const { t } = useTranslation();
     return (
-        <ObsidianIcon
-            className="cmdr-icon clickable-icon"
-            icon="rotate-ccw"
-            size="var(--icon-m)"
-            aria-label={t("bindings.restore_default")}
-            onClick={() => void handleRestoreDefault().catch(reportSaveError)}
-        />
-    );
-}
-
-export function CommandViewerToolsBottom(): ReactElement {
-    const { t } = useTranslation();
-    return (
-        <div className="cmdr-viewer-tools-bottom">
-            <button
-                className="mod-cta"
-                onClick={() => void handleAddCommand().catch(reportSaveError)}
-            >
-                {t("bindings.add")}
-            </button>
-            <RestoreButton />
-        </div>
+        <button type="button" onClick={() => void handleAddCommand().catch(reportSaveError)}>
+            {t("bindings.add")}
+        </button>
     );
 }
 
@@ -56,13 +37,17 @@ export function CommandViewerToolsBar(): ReactElement {
     return (
         <div className="cmdr-viewer-tools-bar">
             <ObsidianIcon
-                className="cmdr-icon clickable-icon"
+                className="clickable-icon"
                 icon="plus-circle"
-                size="var(--icon-m)"
                 aria-label={t("bindings.add")}
                 onClick={() => void handleAddCommand().catch(reportSaveError)}
             />
-            <RestoreButton />
+            <ObsidianIcon
+                className="clickable-icon"
+                icon="rotate-ccw"
+                aria-label={t("bindings.restore_default")}
+                onClick={() => void handleRestoreDefault().catch(reportSaveError)}
+            />
         </div>
     );
 }

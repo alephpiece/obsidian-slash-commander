@@ -38,7 +38,7 @@ export default class ConfirmCommandModal extends Modal {
         if (this.action === "restore") {
             this.titleEl.setText(t("modals.viewer.restore_default.title"));
             detail.setText(t("modals.viewer.restore_default.detail"));
-            addButton(t("common.ok"), "confirm", "mod-cta");
+            addButton(t("bindings.restore_default"), "confirm", "mod-warning");
         } else {
             this.titleEl.setText(t("modals.remove_command.title"));
             detail.setText(
@@ -46,7 +46,7 @@ export default class ConfirmCommandModal extends Modal {
                     ? t("modals.remove_command.detail_group")
                     : t("modals.remove_command.detail")
             );
-            addButton(t("modals.remove_command.never_ask"), "never-ask", "mod-warning");
+            addButton(t("modals.remove_command.never_ask"), "never-ask", "mod-destructive");
             addButton(t("common.remove"), "confirm", "mod-warning");
         }
     }

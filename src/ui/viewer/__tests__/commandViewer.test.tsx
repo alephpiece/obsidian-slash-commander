@@ -8,8 +8,9 @@ import { useSettingStore } from "@/data/stores/useSettingStore";
 import i18n from "@/i18n";
 import type SlashCommanderPlugin from "@/main";
 import { iconCalls, noticeMessages } from "@/test/mocks/obsidian";
+import { Bindings } from "@/ui/viewer/Bindings";
 import { CommandViewer } from "@/ui/viewer/CommandViewer";
-import { CommandViewerToolsBottom } from "@/ui/viewer/CommandViewerTools";
+import { CommandViewerToolsBar } from "@/ui/viewer/CommandViewerTools";
 
 function setup() {
     const saveData = vi.fn().mockResolvedValue(undefined);
@@ -36,6 +37,26 @@ describe("Command viewer", () => {
         iconCalls.length = 0;
         noticeMessages.length = 0;
         useSettingStore.setState(useSettingStore.getInitialState());
+    });
+
+    it("keeps the binding actions available when the list is collapsed", () => {
+        const { plugin, saveData } = setup();
+        render(<Bindings plugin={plugin} />);
+        const toggle = screen.getByRole("button", { name: i18n.t("bindings.title") });
+        const add = { name: i18n.t("bindings.add") };
+        const restore = { name: i18n.t("bindings.restore_default") };
+
+        expect(screen.getAllByRole("button", add)).toHaveLength(2);
+        expect(screen.getByRole("button", restore)).toBeVisible();
+        fireEvent.click(toggle);
+        expect(toggle).toHaveAttribute("aria-expanded", "false");
+        expect(screen.getByText("Group")).not.toBeVisible();
+        expect(screen.getByRole("button", add)).toBeVisible();
+        expect(screen.getByRole("button", restore)).toBeVisible();
+
+        fireEvent.click(toggle);
+        expect(screen.getByText("Group")).toBeVisible();
+        expect(saveData).not.toHaveBeenCalled();
     });
 
     it("keeps an inline rename as a draft until Enter confirms the finished text", () => {
@@ -99,10 +120,10 @@ describe("Command viewer", () => {
         const { saveData } = setup();
         vi.spyOn(console, "error").mockImplementation(() => {});
         saveData.mockRejectedValueOnce(new Error("Write failed"));
-        render(<CommandViewerToolsBottom />);
+        render(<CommandViewerToolsBar />);
 
         fireEvent.click(screen.getByRole("button", { name: i18n.t("bindings.restore_default") }));
-        fireEvent.click(screen.getByText(i18n.t("common.ok")));
+        fireEvent.click(screen.getByText(i18n.t("bindings.restore_default")));
         await waitFor(() => expect(noticeMessages).toEqual([i18n.t("settings.save_failed")]));
     });
 });

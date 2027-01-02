@@ -70,7 +70,7 @@ export function CommandViewerItem({
             <ObsidianIcon
                 icon="grip-vertical"
                 aria-label={t("bindings.move", { name: command.name })}
-                className="setting-editor-extra-setting-button cmdr-drag-handle-icon"
+                className="clickable-icon cmdr-drag-handle-icon"
                 {...attributes}
                 {...listeners}
             />

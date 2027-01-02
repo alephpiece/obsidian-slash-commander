@@ -1,5 +1,12 @@
 import { t } from "i18next";
-import { Setting, type SettingDefinitionRender, type ValueComponent } from "obsidian";
+import {
+    requireApiVersion,
+    Setting,
+    type SettingDefinitionGroup,
+    type SettingDefinitionRender,
+    SettingGroup,
+    type ValueComponent,
+} from "obsidian";
 import type { ReactElement } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -11,8 +18,13 @@ import TriggerViewer from "@/ui/components/TriggerViewerComponent";
 import { reportSaveError } from "@/ui/reportSaveError";
 import { Bindings } from "@/ui/viewer/Bindings";
 
-export interface SettingsRow extends SettingDefinitionRender {
+interface SettingsRow extends SettingDefinitionRender {
     render: (setting: Setting) => () => void;
+}
+
+export interface SettingsSection extends SettingDefinitionGroup {
+    type: "group";
+    items: SettingsRow[];
 }
 
 type ToggleKey =
@@ -64,25 +76,11 @@ function renderEditor(setting: Setting, editor: ReactElement): () => void {
     return () => root.unmount();
 }
 
-export function getSettingsRows(plugin: SlashCommanderPlugin): SettingsRow[] {
+export function getSettingsGroups(plugin: SlashCommanderPlugin): SettingsSection[] {
     // Obsidian reapplies visibility after render. Subscriptions keep both views in sync after that.
     const showConflict = () => isTriggerInConflicts(plugin);
     const showExtra = () => useSettingStore.getState().settings.useExtraTriggers;
-    return [
-        {
-            name: t("triggers.conflict.title"),
-            desc: t("triggers.conflict.detail"),
-            searchable: false,
-            visible: showConflict,
-            render: ({ settingEl }) => {
-                settingEl.addClass("cmdr-trigger-conflict");
-                return useSettingStore.subscribe(
-                    showConflict,
-                    (visible) => settingEl.toggle(visible),
-                    { fireImmediately: true }
-                );
-            },
-        },
+    const general: SettingsRow[] = [
         {
             name: t("triggers.command.title"),
             desc: t("triggers.command.detail"),
@@ -119,6 +117,20 @@ export function getSettingsRows(plugin: SlashCommanderPlugin): SettingsRow[] {
             },
         },
         {
+            name: t("triggers.conflict.title"),
+            desc: t("triggers.conflict.detail"),
+            searchable: false,
+            visible: showConflict,
+            render: ({ settingEl }) => {
+                settingEl.addClass("cmdr-trigger-conflict");
+                return useSettingStore.subscribe(
+                    showConflict,
+                    (visible) => settingEl.toggle(visible),
+                    { fireImmediately: true }
+                );
+            },
+        },
+        {
             name: t("settings.newline_only"),
             desc: t("settings.newline_only.detail"),
             render: toggle("triggerOnlyOnNewLine"),
@@ -138,21 +150,33 @@ export function getSettingsRows(plugin: SlashCommanderPlugin): SettingsRow[] {
             desc: t("settings.ask_before_removing.detail"),
             render: toggle("confirmDeletion"),
         },
-        {
-            name: t("bindings.title"),
-            aliases: [t("bindings.add"), t("bindings.edit"), t("bindings.restore_default")],
-            render: (setting) => renderEditor(setting, <Bindings plugin={plugin} />),
-        },
+    ];
+    const bindings: SettingsRow = {
+        name: t("bindings.title"),
+        aliases: [t("bindings.add"), t("bindings.edit"), t("bindings.restore_default")],
+        render: (setting) => renderEditor(setting, <Bindings plugin={plugin} />),
+    };
+
+    return [
+        { type: "group", id: "general", items: general },
+        { type: "group", id: "bindings", items: [bindings] },
     ];
 }
 
 // Standalone modals and older versions of Obsidian render the same rows directly.
 export function renderSettings(container: HTMLElement, plugin: SlashCommanderPlugin): () => void {
-    container.createEl("h2", { text: t("settings.general") });
-    const cleanups = getSettingsRows(plugin).map((row) => {
-        const setting = new Setting(container).setName(row.name);
-        if (row.desc) setting.setDesc(row.desc);
-        return row.render(setting);
+    const cleanups = getSettingsGroups(plugin).flatMap(({ id, items }) => {
+        let list = container;
+        if (requireApiVersion("1.11.0")) {
+            list = new SettingGroup(container).listEl;
+        } else if (id === "general") {
+            container.createEl("h2", { text: t("settings.general") });
+        }
+        return items.map((row) => {
+            const setting = new Setting(list).setName(row.name);
+            if (row.desc) setting.setDesc(row.desc);
+            return row.render(setting);
+        });
     });
     return () => {
         cleanups.forEach((cleanup) => cleanup());

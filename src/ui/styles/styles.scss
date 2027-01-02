@@ -71,8 +71,8 @@
 }
 
 .cmdr-setting-modal > .modal {
-    height: 60vh;
-    width: 80vw;
+    width: var(--setting-group-max-width, 700px);
+    height: 75vh;
 }
 
 /* Keep confirmations above the settings modal */
@@ -151,43 +151,105 @@
     }
 }
 
+// Keep one searchable row, but give the native list surface to the commands alone.
+.setting-group .setting-items:has(.cmdr-bindings-header) {
+    background: none;
+    border: none;
+
+    > .setting-item {
+        padding: 0;
+    }
+}
+
 .cmdr-bindings-header {
+    position: sticky;
+    top: calc(var(--cmdr-toolbar-height, 0px) - var(--cmdr-pane-padding, 0px));
+    z-index: 1;
+    container-type: scroll-state;
+    background-color: var(--background-primary);
+    margin-top: calc(-1 * var(--size-4-2));
+    padding: var(--size-4-2) var(--size-4-4);
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
     align-items: center;
     gap: var(--size-2-1) var(--size-4-3);
-    margin-bottom: var(--size-4-2);
 
     h2 {
         flex: 1;
         margin: 0;
+        padding: 0;
+        color: var(--setting-group-heading-color, var(--text-normal));
+        font-size: var(--setting-group-heading-size, var(--font-ui-medium));
+        font-weight: var(--setting-group-heading-weight, var(--font-semibold));
     }
 
     button[aria-expanded] {
         justify-content: flex-start;
         gap: var(--size-2-2);
         width: 100%;
-        padding-inline-start: 0;
+        margin-inline-start: calc(-1 * var(--size-2-3));
+        padding-inline-start: var(--size-2-3);
         color: inherit;
         font: inherit;
     }
+
+    // Fade only the theme tint. The solid base hides scrolling text even during the transition.
+    &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background-color: var(--setting-items-background, transparent);
+        border-bottom: var(--border-width) solid
+            var(--setting-items-divider-color, var(--background-modifier-border));
+        opacity: 0;
+
+        @media (prefers-reduced-motion: no-preference) {
+            transition: opacity var(--anim-duration-fast);
+        }
+    }
+
+    @container scroll-state(stuck: top) {
+        &::after {
+            opacity: 1;
+        }
+    }
 }
 
-.cmdr-viewer-tools-bottom {
-    width: 100%;
-    margin-top: 12px;
-    margin-bottom: 2rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--size-4-2);
-    justify-content: center;
-    align-items: center;
+.cmdr-setting-modal .cmdr-bindings-header {
+    background-color: var(--modal-background, var(--background-primary));
+}
+
+.is-mobile .vertical-tab-content .cmdr-bindings-header {
+    background-color: var(--settings-background, var(--background-primary));
+}
+
+// The phone settings toolbar occupies the top of the scroll pane.
+.is-phone .mod-sidebar-layout .vertical-tab-content .cmdr-settings-editor {
+    --cmdr-toolbar-height: var(--modal-header-height);
+}
+
+// Expose the drop targets under the header while sorting.
+body.cmdr-dragging .cmdr-bindings-header {
+    top: auto;
+}
+
+.cmdr-bindings-content {
+    margin-top: var(--size-4-2);
+    padding: var(--size-4-2) var(--setting-items-padding-x, 0) var(--size-4-4);
+
+    :is(button, input, [tabindex]) {
+        scroll-margin-block-start: calc(
+            var(--cmdr-toolbar-height, 0px) + var(--input-height) + var(--size-4-4)
+        );
+    }
 }
 
 .cmdr-viewer-tools-bar {
     display: flex;
     align-items: center;
+    gap: var(--size-2-1);
 }
 
 .cmdr-adder {
@@ -414,11 +476,6 @@
     button {
         margin: 8px;
     }
-}
-
-.cmdr-icon.mod-warning {
-    cursor: default;
-    padding: 4px 6px;
 }
 
 .cmdr-hider-title {
@@ -667,13 +724,9 @@ body:not(:has(.cmdr-suggest-item [aria-label])) > .cmdr-suggest-tooltip {
 .cmdr-settings-editor {
     width: 100%;
     min-width: 0;
-
-    > .cmdr-trigger-setting {
-        padding: 0;
-    }
 }
 
-.setting-item.cmdr-trigger-conflict {
+.cmdr-trigger-conflict .setting-item-info {
     border-inline-start: 3px solid var(--text-error);
     padding-inline-start: var(--size-4-3);
 
@@ -764,7 +817,7 @@ body:not(:has(.cmdr-suggest-item [aria-label])) > .cmdr-suggest-tooltip {
             padding: 0 var(--size-2-1);
         }
 
-        .cmdr-trigger-delete:hover {
+        .cmdr-trigger-delete:is(:hover, :focus-visible, :active) {
             --icon-color: var(--text-error);
 
             color: var(--text-error);
@@ -781,10 +834,14 @@ body:not(:has(.cmdr-suggest-item [aria-label])) > .cmdr-suggest-tooltip {
 .cmdr-command-viewer {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--size-4-3);
     font-family: var(--font-interface);
     font-size: var(--font-ui-small);
     color: var(--text-normal);
+
+    > button {
+        align-self: center;
+    }
 }
 
 /* Command wrapper */
@@ -811,10 +868,17 @@ body:not(:has(.cmdr-suggest-item [aria-label])) > .cmdr-suggest-tooltip {
     }
 
     /* Icon */
-    .cmdr-icon {
+    .cmdr-command-icon {
+        --icon-size: calc(var(--icon-l) + var(--size-4-1));
+
         display: flex;
         align-items: center;
         justify-content: center;
+
+        &.mod-warning {
+            color: var(--text-error);
+            padding: var(--size-2-2) var(--size-2-3);
+        }
     }
 
     /* Setting item info */
@@ -853,25 +917,17 @@ body:not(:has(.cmdr-suggest-item [aria-label])) > .cmdr-suggest-tooltip {
         gap: var(--size-2-1);
     }
 
-    .cmdr-command-control-icon {
-        box-sizing: border-box;
-        width: calc(var(--clickable-icon-size) + var(--size-2-3) + var(--size-2-3));
-        height: calc(var(--clickable-icon-size) + var(--size-2-2) + var(--size-2-2));
+    .cmdr-command-control-icon:not(.clickable-icon) {
         padding: var(--size-2-2) var(--size-2-3);
         display: flex;
         align-items: center;
         justify-content: center;
         color: var(--icon-color);
         opacity: var(--icon-opacity);
-        flex: 0 0 calc(var(--clickable-icon-size) + var(--size-2-3) + var(--size-2-3));
     }
 
-    .cmdr-command-control-icon.clickable-icon {
-        color: var(--text-muted);
-
-        &:hover {
-            color: var(--text-normal);
-        }
+    .cmdr-command-delete:is(:hover, :focus-visible, :active) {
+        color: var(--text-error);
     }
 }
 
@@ -1131,10 +1187,17 @@ body.cmdr-dragging {
     }
 
     .cmdr-drag-handle-icon {
+        --icon-opacity: 0.68;
+
         cursor: grab;
-        padding: var(--size-2-2) var(--size-2-3);
-        height: auto;
-        display: flex;
+        touch-action: none;
+    }
+
+    .cmdr-drag-handle-icon:is(:hover, :focus-visible, :active, [aria-pressed="true"]),
+    &.cmdr-clone .cmdr-drag-handle-icon {
+        --icon-opacity: var(--icon-opacity-hover);
+
+        color: var(--text-normal);
     }
 
     .cmdr-children-count {

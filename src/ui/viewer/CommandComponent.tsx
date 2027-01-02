@@ -71,18 +71,15 @@ export function CommandComponent({
             {isUnavailable ? (
                 <ObsidianIcon
                     icon="alert-triangle"
-                    size="var(--icon-l) + 4px"
-                    className="cmdr-icon mod-warning"
-                    style={{ color: "var(--text-error)" }}
+                    className="cmdr-command-icon mod-warning"
                     aria-label={`id: "${pair.id}"\naction: "${pair.action}"`}
                 />
             ) : (
                 <ObsidianIcon
                     icon={pair.icon}
-                    size="var(--icon-l) + 4px"
                     aria-label={t("bindings.icon.change")}
                     onClick={handleNewIcon}
-                    className="cmdr-icon clickable-icon"
+                    className="cmdr-command-icon clickable-icon"
                 />
             )}
             <div className="cmdr-item-info">
@@ -172,8 +169,7 @@ export function CommandComponent({
                 />
                 <ObsidianIcon
                     icon="lucide-trash"
-                    className="cmdr-command-control-icon clickable-icon"
-                    style={{ color: "var(--text-error)" }}
+                    className="cmdr-command-control-icon cmdr-command-delete clickable-icon"
                     onClick={handleRemove}
                     aria-label={t("common.delete")}
                 />
