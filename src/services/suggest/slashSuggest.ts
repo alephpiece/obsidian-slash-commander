@@ -1,4 +1,3 @@
-import { t } from "i18next";
 import {
     Editor,
     EditorPosition,
@@ -6,7 +5,6 @@ import {
     EditorSuggestContext,
     EditorSuggestTriggerInfo,
     FuzzyMatch,
-    Notice,
     TFile,
 } from "obsidian";
 
@@ -16,7 +14,7 @@ import SlashCommanderPlugin from "@/main";
 import type { SlashCommandMatch } from "@/services/search";
 import { renderSuggestionItem } from "@/ui/suggest/renderSuggestionItem";
 
-import { CommandMenu } from "./commandMenu";
+import { CommandMenu, runMenuCommand } from "./commandMenu";
 
 export class SlashSuggester extends EditorSuggest<FuzzyMatch<SlashCommand>> {
     private plugin: SlashCommanderPlugin;
@@ -99,13 +97,12 @@ export class SlashSuggester extends EditorSuggest<FuzzyMatch<SlashCommand>> {
         const item = this.menu.select(result, event);
         if (!item) return;
 
-        this.context?.editor.replaceRange("", this.context.start, this.context.end);
-        if (item.action) {
-            this.plugin.app.commands.executeCommandById(item.action);
-        } else {
-            new Notice(t("suggest.invalid_command"));
-        }
+        const context = this.context;
         this.close();
+        const active = this.plugin.app.workspace.activeEditor;
+        if (!context || active?.editor !== context.editor) return;
+        if (context.file && context.file !== active.file) return;
+        runMenuCommand(this.plugin, item, context);
     }
 
     public close(): void {

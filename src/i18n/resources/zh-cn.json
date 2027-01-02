@@ -95,7 +95,7 @@
         "suggest.back": "从“{{name}}”返回上一级",
         "suggest.back_label": "返回",
         "suggest.no_matches": "没有匹配的命令",
-        "suggest.invalid_command": "无效的命令",
+        "suggest.unavailable": "当前位置无法使用「{{name}}」",
         "triggers.command.detail": "输入这些字符可打开命令菜单。所有触发符留空时，菜单只能手动打开。",
         "triggers.command.title": "命令触发符",
         "triggers.conflict.detail": "请更换触发符，或禁用内置的斜杠命令插件。",

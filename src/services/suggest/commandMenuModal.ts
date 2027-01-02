@@ -94,7 +94,6 @@ export class CommandMenuModal extends SuggestModal<Suggestion> {
         if (this.finished || this.compositionScope || isCompositionKey(event)) return;
         event.preventDefault();
         event.stopPropagation();
-        if (!this.menu.renderedItems.includes(result.item)) return;
         const item = this.menu.select(result, event);
         if (!item) return;
         this.choice = item;

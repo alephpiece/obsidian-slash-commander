@@ -1,9 +1,9 @@
-import { t } from "i18next";
-import { type Editor, Notice, type TFile } from "obsidian";
+import type { Editor, TFile } from "obsidian";
 
 import { useSettingStore } from "@/data/stores/useSettingStore";
 import type SlashCommanderPlugin from "@/main";
 
+import { runMenuCommand } from "./commandMenu";
 import { CommandMenuModal } from "./commandMenuModal";
 import { positionMenu } from "./menuPlacement";
 
@@ -19,6 +19,7 @@ export class MenuSuggest {
         const items = useSettingStore.getState().getVisibleCommands({
             filePath: file?.path ?? null,
             onNewLine: editor.getCursor("from").ch === 0,
+            checkAvailability: true,
         });
         const modal = new CommandMenuModal(this.plugin, items, (item) => {
             clearHighlight?.();
@@ -30,9 +31,7 @@ export class MenuSuggest {
             // The editor owns the selection. Re-focus it before dispatch, never
             // after a command that might have opened a dialog or changed files.
             editor.focus();
-            if (!item) return;
-            if (item.action) app.commands.executeCommandById(item.action);
-            else new Notice(t("suggest.invalid_command"));
+            if (item) runMenuCommand(this.plugin, item);
         });
         const clearHighlight = positionMenu(modal, editor);
         this.current = modal;

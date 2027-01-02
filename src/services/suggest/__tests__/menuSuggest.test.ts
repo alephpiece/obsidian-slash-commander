@@ -95,7 +95,11 @@ describe("Command menu", () => {
         const open = createCommand({ id: "test:open", name: "Open" });
         const note = createCommand({ id: "test:note" });
         const { modal, visible, app } = setup([group, note, open]);
-        expect(visible).toHaveBeenCalledWith({ filePath: null, onNewLine: false });
+        expect(visible).toHaveBeenCalledWith({
+            filePath: null,
+            onNewLine: false,
+            checkAvailability: true,
+        });
         modal.limit = 1;
         const results = modal.getSuggestions("open");
         expect(results.map(({ item }) => item)).toEqual([open, note]);
@@ -232,11 +236,17 @@ describe("Command menu", () => {
         expect(app.commands.executeCommandById).toHaveBeenCalledOnce();
     });
 
-    it("shows an invalid-command notice for commands without actions", () => {
-        const { modal, app } = setup([createCommand({ action: undefined })]);
-        modal.selectSuggestion(modal.getSuggestions("")[0], enter());
+    it("rechecks the choice in the original editor if availability changes while searching", () => {
+        const { modal, app, editor } = setup();
+        app.commands.canExecute = vi.fn(() => false);
+        modal.getSuggestions("o");
+        const [result] = modal.getSuggestions("open");
+        expect(app.commands.canExecute).not.toHaveBeenCalled();
+        modal.selectSuggestion(result, enter());
+        expect(app.commands.canExecute).toHaveBeenCalledOnce();
+        expect(editor.focus).toHaveBeenCalledBefore(app.commands.canExecute);
         expect(app.commands.executeCommandById).not.toHaveBeenCalled();
-        expect(noticeMessages).toEqual(["suggest.invalid_command"]);
+        expect(noticeMessages).toEqual(["suggest.unavailable"]);
     });
 
     it("consumes confirmation, closes, then focuses before dispatching exactly once", () => {

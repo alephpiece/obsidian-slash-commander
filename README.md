@@ -56,6 +56,14 @@ Enter to format the selected text.
 You can assign this command a hotkey in **Settings → Hotkeys**. It also works
 at the cursor, even if you've disabled all typed triggers.
 
+When you open the menu manually, it hides commands Obsidian reports as
+unavailable at the cursor. For example, if you add a command to rename
+headings, you'll see it when the cursor is in a heading.
+
+Typing `/` can temporarily change the line, so Slash Commander checks your
+choice after removing the query. If the command is unavailable, a notice
+tells you which command couldn't run.
+
 ### Add a new slash command
 
 ![slash-commander-add](https://github.com/alephpiece/obsidian-slash-commander/assets/22237751/95750d82-1846-4a29-af13-9e450cca4a65)

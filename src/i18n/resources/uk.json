@@ -95,7 +95,7 @@
         "suggest.back": "Вийти з групи «{{name}}»",
         "suggest.back_label": "Назад",
         "suggest.no_matches": "Збігів не знайдено",
-        "suggest.invalid_command": "Невірна команда",
+        "suggest.unavailable": "Команда «{{name}}» тут недоступна",
         "triggers.command.detail": "Введіть ці символи, щоб відкрити меню команд. Якщо залишити всі тригери порожніми, меню можна буде відкрити лише вручну.",
         "triggers.command.title": "Тригер спрацьовування",
         "triggers.conflict.detail": "Виберіть інший тригер або вимкніть вбудований плагін Slash commands.",
