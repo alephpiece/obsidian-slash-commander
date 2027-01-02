@@ -49,7 +49,18 @@ export class CommandMenu {
         return results;
     }
 
-    public navigate(group: SlashCommand): void {
+    /** Navigate in place or return the command the caller should execute. */
+    public select(
+        { item }: Suggestion,
+        event?: KeyboardEvent | MouseEvent
+    ): SlashCommand | undefined {
+        // Holding the key that opened a group must not confirm its first child.
+        if (event && "repeat" in event && event.repeat) return;
+        if (!isCommandGroup(item)) return item;
+        this.navigate(item);
+    }
+
+    private navigate(group: SlashCommand): void {
         const parent = this.parents[this.parents.length - 1];
         let index: number;
         if (parent?.group === group) {

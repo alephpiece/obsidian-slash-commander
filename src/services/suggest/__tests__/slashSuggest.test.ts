@@ -191,6 +191,40 @@ describe("SlashSuggester", () => {
         expect(plugin.app.keymap.popScope).toHaveBeenCalledOnce();
     });
 
+    it("requires a fresh Enter press to run the first command after opening a group", () => {
+        const plugin = createPlugin();
+        const suggester = new SlashSuggester(plugin);
+        const replaceRange = vi.fn();
+        const showSuggestions = vi.fn();
+        Object.assign(suggester, { showSuggestions, suggestions: { setSelectedItem: vi.fn() } });
+        suggester.context = {
+            editor: { replaceRange },
+            query: "",
+            start: { line: 0, ch: 0 },
+            end: { line: 0, ch: 1 },
+        } as unknown as EditorSuggestContext;
+        const child = createCommand();
+        getVisibleCommandsMock.mockReturnValue([
+            createCommand({ id: "group", isGroup: true, children: [child] }),
+        ]);
+        const [group] = suggester.getSuggestions(suggester.context);
+        suggester.selectSuggestion(group, new KeyboardEvent("keydown", { key: "Enter" }));
+        const first = showSuggestions.mock.calls[0][0][1];
+        suggester.selectSuggestion(
+            first,
+            new KeyboardEvent("keydown", { key: "Enter", repeat: true })
+        );
+
+        expect(replaceRange).not.toHaveBeenCalled();
+        expect(plugin.app.commands.executeCommandById).not.toHaveBeenCalled();
+        expect(plugin.app.keymap.popScope).not.toHaveBeenCalled();
+
+        suggester.selectSuggestion(first, new KeyboardEvent("keydown", { key: "Enter" }));
+        expect(replaceRange).toHaveBeenCalledOnce();
+        expect(plugin.app.commands.executeCommandById).toHaveBeenCalledOnce();
+        expect(plugin.app.keymap.popScope).toHaveBeenCalledOnce();
+    });
+
     it("renders a command synchronously for a bare slash with no fuzzy match", () => {
         const suggester = new SlashSuggester(createPlugin());
         getVisibleCommandsMock.mockReturnValue([createCommand()]);

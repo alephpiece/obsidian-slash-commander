@@ -96,12 +96,12 @@ export class SlashSuggester extends EditorSuggest<FuzzyMatch<SlashCommand>> {
         return this.menu.getSuggestions(commands, context.query);
     }
 
-    public selectSuggestion(result: FuzzyMatch<SlashCommand>): void {
-        const { item } = result;
-        if (isCommandGroup(item)) {
-            this.menu.navigate(item);
-            return;
-        }
+    public selectSuggestion(
+        result: FuzzyMatch<SlashCommand>,
+        event?: KeyboardEvent | MouseEvent
+    ): void {
+        const item = this.menu.select(result, event);
+        if (!item) return;
 
         this.context?.editor.replaceRange("", this.context.start, this.context.end);
         if (item.action) {
