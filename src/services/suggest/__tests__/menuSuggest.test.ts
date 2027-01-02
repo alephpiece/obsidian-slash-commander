@@ -104,6 +104,23 @@ describe("MenuSuggestionModal", () => {
         modal.close();
     });
 
+    it.each(["Enter", "Tab"])("ignores held %s across group changes but accepts a click", (key) => {
+        const nested = createCommand({ id: "nested", isGroup: true, children: [createCommand()] });
+        const group = createCommand({ id: "group", isGroup: true, children: [nested] });
+        const { modal, plugin } = createModal([group]);
+        modal.onInputChanged();
+        const confirm = (repeat: boolean) =>
+            modal.suggester.useSelectedItem(new KeyboardEvent("keydown", { key, repeat }));
+        confirm(false);
+        confirm(true);
+        expect(modal.suggester.items[modal.suggester.selectedItem].item).toBe(nested);
+        confirm(false);
+        confirm(true);
+        expect(plugin.app.commands.executeCommandById).not.toHaveBeenCalled();
+        modal.suggester.suggestions[modal.suggester.selectedItem].click();
+        expect(plugin.app.commands.executeCommandById).toHaveBeenCalledOnce();
+    });
+
     it("distinguishes same-source search results after leaving a group", () => {
         const daily = createCommand();
         const weekly = createCommand({ id: "test:weekly", action: "plugin-one:weekly" });

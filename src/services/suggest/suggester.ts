@@ -244,11 +244,12 @@ export class MenuSuggestionModal extends SuggestionModal<SlashCommand> {
             }
         }
     }
-    public selectSuggestion({ item }: FuzzyMatch<SlashCommand>): void {
-        if (isCommandGroup(item)) {
-            this.menu.navigate(item);
-            return;
-        }
+    public selectSuggestion(
+        result: FuzzyMatch<SlashCommand>,
+        event?: KeyboardEvent | MouseEvent
+    ): void {
+        const item = this.menu.select(result, event);
+        if (!item) return;
         this.onChooseItem(item);
         this.close();
     }
