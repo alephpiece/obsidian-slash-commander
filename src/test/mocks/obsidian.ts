@@ -13,6 +13,11 @@ type DomOptions =
 export const iconCalls: Array<{ element: HTMLElement; icon: string }> = [];
 export const noticeMessages: string[] = [];
 
+export function setTooltip(el: HTMLElement, text: string, options?: { classes?: string[] }): void {
+    el.setAttribute("aria-label", text);
+    if (options?.classes) el.dataset.tooltipClasses = options.classes.join(" ");
+}
+
 function applyDomOptions(element: HTMLElement, options?: DomOptions): void {
     if (!options) return;
 

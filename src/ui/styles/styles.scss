@@ -493,6 +493,12 @@ input.cmdr-menu-input[type="text"] {
     max-inline-size: 22em;
 }
 
+// A keyboard refresh can remove a hovered row without firing pointerout.
+// Only clipped text gets a label, on first hover, inside the suggestion row.
+body:not(:has(.cmdr-suggest-item [aria-label])) > .cmdr-suggest-tooltip {
+    display: none;
+}
+
 .suggestion-item:has(.cmdr-suggest-item-description) {
     padding-block: var(--size-4-1);
 }
@@ -556,6 +562,8 @@ input.cmdr-menu-input[type="text"] {
         }
 
         .cmdr-suggest-group-name {
+            // The back row suppresses its own label, but a clipped name still needs a hint.
+            --no-tooltip: false;
             margin-inline-start: 0.8em;
             text-align: end;
             color: var(--text-muted);
@@ -564,6 +572,8 @@ input.cmdr-menu-input[type="text"] {
 }
 
 .suggestion-item:has(> .cmdr-suggest-back) {
+    // Keep the accessible label without creating a second, app-wide tooltip.
+    --no-tooltip: true;
     position: relative;
     margin-block-end: var(--size-2-3);
 

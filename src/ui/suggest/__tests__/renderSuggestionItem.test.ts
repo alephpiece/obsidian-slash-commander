@@ -90,6 +90,29 @@ describe("renderSuggestionItem", () => {
         expect(iconCalls.map(({ icon }) => icon)).toEqual([group.icon, "chevron-right"]);
     });
 
+    it("labels clipped text on hover and scopes its tooltip to the suggestion menu", () => {
+        useSettingStore.setState({ settings: { ...DEFAULT_SETTINGS, showDescriptions: true } });
+        for (const text of [
+            render(group).querySelector<HTMLElement>(".cmdr-suggest-group-name")!,
+            render(command).querySelector<HTMLElement>(".cmdr-suggest-item-description")!,
+        ]) {
+            let width = 80;
+            Object.defineProperties(text, {
+                scrollWidth: { value: 100 },
+                clientWidth: { get: () => width },
+            });
+            expect(text).not.toHaveAttribute("aria-label");
+            text.dispatchEvent(new Event("pointerover"));
+            expect(text).toHaveAttribute("aria-label", text.textContent);
+            expect(text).toHaveAttribute("data-tooltip-classes", "cmdr-suggest-tooltip");
+            expect(text).not.toHaveAttribute("title");
+
+            width = 100;
+            text.dispatchEvent(new Event("pointerover"));
+            expect(text).not.toHaveAttribute("aria-label");
+        }
+    });
+
     it("clears the previous content when a reused row's command is unavailable", () => {
         const el = render(command);
         const item = { ...command, action: "missing:command" };

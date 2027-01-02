@@ -16,7 +16,12 @@ type MenuContext = Pick<CommandMenu, "renderedItems" | "group" | "searchGroups">
 
 function showClippedText(this: HTMLElement): void {
     if (this.scrollWidth > this.clientWidth) {
-        setTooltip(this, this.getText(), { placement: "right" });
+        setTooltip(this, this.textContent ?? "", {
+            placement: "right",
+            classes: ["cmdr-suggest-tooltip"],
+        });
+    } else {
+        this.removeAttribute("aria-label");
     }
 }
 
