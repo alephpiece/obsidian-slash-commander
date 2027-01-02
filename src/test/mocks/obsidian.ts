@@ -111,6 +111,7 @@ function installDomHelpers(): void {
             }
         }
     };
+    proto.setCssProps ??= proto.setCssStyles;
 
     proto.on ??= function on(
         eventName: string,

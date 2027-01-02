@@ -3,7 +3,6 @@ import { type FuzzyMatch, Scope, SuggestModal } from "obsidian";
 
 import type { SlashCommand } from "@/data/models/SlashCommand";
 import type SlashCommanderPlugin from "@/main";
-import { getFlattenedCommands, isCommandGroup } from "@/services/command";
 import { renderSuggestionItem } from "@/ui/suggest/renderSuggestionItem";
 
 import { CommandMenu } from "./commandMenu";
@@ -16,7 +15,7 @@ function isCompositionKey(event: KeyboardEvent | MouseEvent): boolean {
     );
 }
 
-export class StandalonePalette extends SuggestModal<Suggestion> {
+export class CommandMenuModal extends SuggestModal<Suggestion> {
     // SuggestModal exposes confirmation, but refreshing a group in place and
     // restoring the highlighted row require its undocumented chooser.
     declare private chooser?: {
@@ -27,7 +26,10 @@ export class StandalonePalette extends SuggestModal<Suggestion> {
 
     private readonly menu = new CommandMenu(
         this,
-        () => this.chooser?.getSelectedValue?.()?.item,
+        () =>
+            typeof this.chooser?.getSelectedValue === "function"
+                ? this.chooser.getSelectedValue()?.item
+                : undefined,
         (results, index) => {
             this.chooser?.setSuggestions(results);
             this.chooser?.setSelectedItem(index, null);
@@ -44,9 +46,9 @@ export class StandalonePalette extends SuggestModal<Suggestion> {
     ) {
         super(plugin.app);
         this.shouldRestoreSelection = false;
-        this.modalEl.addClass("cmdr-standalone-palette");
-        this.setPlaceholder(t("standalone.placeholder"));
-        this.inputEl.setAttribute("aria-label", t("standalone.placeholder"));
+        this.modalEl.addClass("cmdr-command-menu");
+        this.setPlaceholder(t("menu.placeholder"));
+        this.inputEl.setAttribute("aria-label", t("menu.placeholder"));
         this.emptyStateText = t("suggest.no_matches");
         this.scope.register([], "Tab", (event) => {
             if (this.compositionScope || isCompositionKey(event)) return;
@@ -76,11 +78,7 @@ export class StandalonePalette extends SuggestModal<Suggestion> {
         const canNavigate =
             typeof this.chooser?.setSuggestions === "function" &&
             typeof this.chooser?.setSelectedItem === "function";
-        const commands =
-            query || canNavigate
-                ? this.commands
-                : getFlattenedCommands(this.commands).filter((item) => !isCommandGroup(item));
-        return this.menu.getSuggestions(commands, query);
+        return this.menu.getSuggestions(this.commands, query, canNavigate);
     }
 
     public renderSuggestion(result: Suggestion, el: HTMLElement): void {

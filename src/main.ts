@@ -11,7 +11,7 @@ import SettingTabModal from "@/ui/modals/SettingTabModal";
 import CommanderSettingTab from "@/ui/settingTab";
 
 export default class SlashCommanderPlugin extends Plugin {
-    public readonly menuSuggest = new MenuSuggest(this);
+    private readonly menuSuggest = new MenuSuggest(this);
     private storeUnsubscribe?: () => void;
 
     public async onload(): Promise<void> {
@@ -35,19 +35,12 @@ export default class SlashCommanderPlugin extends Plugin {
             callback: () => new SettingTabModal(this).open(),
         });
 
-        // Research only. Keep existing hotkeys on B without writing a preference.
-        for (const [id, label, layout] of [
-            ["preview-standalone-a", "A", "compact"],
-            ["open-standalone-menu", "B", "search"],
-            ["preview-standalone-c", "C", "palette"],
-        ] as const) {
-            this.addCommand({
-                id,
-                name: `${i18n.t("standalone.menu.open")} · ${label} · ${i18n.t(`standalone.${layout}`)}`,
-                editorCallback: (editor, context) =>
-                    this.menuSuggest.open(editor, context.file, layout),
-            });
-        }
+        this.addCommand({
+            // Keep the original ID so existing hotkeys and command bindings still work.
+            id: "open-standalone-menu",
+            name: i18n.t("menu.open"),
+            editorCallback: (editor, context) => this.menuSuggest.open(editor, context.file),
+        });
 
         this.registerEditorSuggest(new SlashSuggester(this));
     }

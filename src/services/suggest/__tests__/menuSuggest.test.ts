@@ -7,8 +7,8 @@ import type { SlashCommand } from "@/data/models/SlashCommand";
 import { useSettingStore } from "@/data/stores/useSettingStore";
 import { iconCalls, noticeMessages } from "@/test/mocks/obsidian";
 
+import { CommandMenuModal } from "../commandMenuModal";
 import { MenuSuggest } from "../menuSuggest";
-import { StandalonePalette } from "../standalonePalette";
 
 function createCommand(overrides: Partial<SlashCommand> = {}): SlashCommand {
     return {
@@ -47,6 +47,7 @@ function setup(commands: SlashCommand[] = [createCommand()]) {
     const plugin = createPlugin();
     const editor = {
         getCursor: () => ({ line: 0, ch: 2 }),
+        listSelections: () => [{}],
         posToOffset: () => 2,
         somethingSelected: () => false,
         hasFocus: () => true,
@@ -56,11 +57,10 @@ function setup(commands: SlashCommand[] = [createCommand()]) {
     const visible = vi.fn(() => commands);
     useSettingStore.setState({ getVisibleCommands: visible });
 
-    const opened = vi.spyOn(StandalonePalette.prototype, "open");
+    const opened = vi.spyOn(CommandMenuModal.prototype, "open");
     const session = new MenuSuggest(plugin);
-    session.open(editor, null, "palette");
-    const current = () =>
-        opened.mock.contexts[opened.mock.contexts.length - 1] as StandalonePalette;
+    session.open(editor, null);
+    const current = () => opened.mock.contexts[opened.mock.contexts.length - 1] as CommandMenuModal;
     const modal = current();
     const chooser = {
         setSuggestions: vi.fn<(items: FuzzyMatch<SlashCommand>[]) => void>(),
@@ -75,9 +75,10 @@ function setup(commands: SlashCommand[] = [createCommand()]) {
     return { session, modal, current, chooser, editor, visible, render, app: plugin.app };
 }
 
-describe("Standalone menu", () => {
+describe("Command menu", () => {
     beforeEach(() => {
         vi.stubGlobal("activeDocument", document);
+        vi.stubGlobal("activeWindow", window);
         noticeMessages.length = 0;
     });
 
@@ -151,13 +152,41 @@ describe("Standalone menu", () => {
 
     it("keeps the native prompt usable when the editor has no cursor geometry", () => {
         const { session, modal, current, editor, app } = setup();
-        session.open(editor, null, "search");
+        session.open(editor, null);
         const replacement = current();
         expect(modal.inputEl.isConnected).toBe(false);
         expect(replacement.containerEl.classList.contains("cmdr-anchored")).toBe(false);
         expect(replacement.inputEl.isConnected).toBe(true);
         replacement.selectSuggestion(replacement.getSuggestions("open")[0], enter());
         expect(app.commands.executeCommandById).toHaveBeenCalledExactlyOnceWith("plugin-one:open");
+    });
+
+    it("prefers the space below the cursor and keeps the input on the same side while filtering", () => {
+        const { session, current, editor } = setup();
+        vi.stubGlobal("activeWindow", { innerWidth: 1024, innerHeight: 900 });
+        const rect = { left: 100, top: 470, bottom: 490 };
+        Object.assign(editor, { cm: { coordsAtPos: () => rect } });
+        session.open(editor, null);
+        const below = current();
+        expect(below.containerEl.classList.contains("cmdr-anchored")).toBe(true);
+        expect(below.modalEl.classList.contains("cmdr-above")).toBe(false);
+        expect(below.modalEl.style.getPropertyValue("--cmdr-anchor-y")).toBe("490px");
+
+        Object.assign(rect, { top: 800, bottom: 820 });
+        session.open(editor, null);
+        const above = current();
+        above.getSuggestions("open");
+        expect(above.modalEl.classList.contains("cmdr-above")).toBe(true);
+        expect(above.modalEl.style.getPropertyValue("--cmdr-anchor-y")).toBe("100px");
+    });
+
+    it("avoids singling out a target when the editor has multiple cursors", () => {
+        const { session, current, editor } = setup();
+        const coordsAtPos = vi.fn(() => ({ left: 10, top: 80, bottom: 100 }));
+        Object.assign(editor, { cm: { coordsAtPos }, listSelections: () => [{}, {}] });
+        session.open(editor, null);
+        expect(coordsAtPos).not.toHaveBeenCalled();
+        expect(current().containerEl.classList.contains("cmdr-anchored")).toBe(false);
     });
 
     it("rejects stale confirmation when a query has no results", () => {

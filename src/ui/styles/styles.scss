@@ -473,15 +473,15 @@
     background-color: var(--text-selection);
 }
 
-// A and B share the native prompt with C. Only their placement and query bar differ.
+// Keep the native backdrop for dismissal without clicking through to the note.
 .modal-container.cmdr-anchored {
     .modal-bg {
         background: transparent;
         backdrop-filter: none;
     }
 
-    .cmdr-standalone-palette {
-        --cmdr-panel-width: min(21rem, 100vw - 24px);
+    .cmdr-command-menu {
+        --cmdr-panel-width: min(22em + 2 * var(--border-width), 100vw - 24px);
         position: fixed;
         margin: 0;
         inset: auto;
@@ -490,9 +490,9 @@
         width: var(--cmdr-panel-width);
         min-width: 0;
         height: auto;
-        max-height: min(22rem, 100vh - var(--cmdr-anchor-y) - 18px);
+        max-height: min(22em, 100vh - var(--cmdr-anchor-y) - 18px);
         border: var(--border-width) solid var(--background-modifier-border);
-        border-radius: var(--radius-l);
+        border-radius: var(--radius-m);
         box-shadow: var(--shadow-s);
         overflow: hidden;
 
@@ -502,13 +502,13 @@
         }
 
         .prompt-results {
-            padding: var(--size-4-1);
+            padding: var(--size-2-3);
             min-height: 0;
-            scroll-padding: var(--size-4-1);
+            scroll-padding: var(--size-2-3);
         }
 
         .suggestion-item {
-            padding-inline: var(--size-4-2);
+            padding-inline: var(--size-4-3);
         }
 
         .cmdr-query-bar {
@@ -516,8 +516,8 @@
             display: flex;
             align-items: center;
             border-bottom: var(--border-width) solid var(--background-modifier-border);
-            padding-inline: var(--size-4-3);
-            gap: var(--size-4-2);
+            padding-inline: calc(var(--size-2-3) + var(--size-4-3)) var(--size-4-3);
+            gap: 0.65em;
         }
 
         // Keep the input next to the selection as the results grow and shrink.
@@ -537,46 +537,21 @@
         }
 
         .cmdr-query-icon {
-            --icon-size: var(--icon-s);
+            --icon-size: var(--icon-m);
             color: var(--text-muted);
             order: -1;
             display: flex;
+            justify-content: center;
+            flex: 0 0 calc(var(--icon-l) + 2px);
         }
 
         input.prompt-input {
-            height: 2.25rem;
+            height: 2.4em;
             font-size: var(--font-ui-medium);
-            padding: 0 1.65rem 0 0;
+            padding: 0;
+            padding-inline-end: 1.75em;
             min-width: 0;
             border: none;
-        }
-    }
-
-    .cmdr-layout-compact {
-        --cmdr-panel-width: min(18rem, 100vw - 24px);
-
-        .cmdr-query-bar {
-            min-height: 1.9rem;
-            font-size: var(--font-ui-smaller);
-            color: var(--text-muted);
-            &:has(.cmdr-query-echo:empty) {
-                position: absolute;
-                bottom: 0;
-                opacity: 0;
-                pointer-events: none;
-            }
-        }
-        input.prompt-input {
-            position: absolute;
-            opacity: 0;
-            pointer-events: none;
-            width: 1px;
-            height: 1px;
-        }
-        .cmdr-query-echo {
-            margin-inline-end: 1.65rem;
-            overflow: hidden;
-            white-space: pre;
         }
     }
 }

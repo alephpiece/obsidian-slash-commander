@@ -16,10 +16,11 @@ Customizable slash command list for [Obsidian](https://obsidian.md).
   - Drag and drop to reorder commands.
 - **Command groups and search**
   - Browse groups with the mouse or arrow keys.
-  - Type after `/` to search across groups with fuzzy matching.
+  - Type to search across groups with fuzzy matching.
 - **Flexible triggers**
   - Change the default `/` trigger or add more triggers.
   - Limit the menu to the start of a line, or set a trigger mode for each command.
+  - Open the same menu with a hotkey while keeping your text selected.
 
 ## How to install
 
@@ -41,7 +42,19 @@ Customizable slash command list for [Obsidian](https://obsidian.md).
 
 ### Simple usage
 
+Type `/` in a note to browse your commands. Start typing a name to search across groups.
+
 ![slash-commander-usage](https://github.com/alephpiece/obsidian-slash-commander/assets/22237751/bf30296d-0588-48f0-852f-ef1deaf46e27)
+
+### Run a command on selected text
+
+Select text in a note and choose **Slash Commander: Open command menu** in
+Obsidian's command palette. Browse or search your list without replacing the
+selection. For example, if you've added **Toggle bold**, select it and press
+Enter to format the selected text.
+
+You can assign this command a hotkey in **Settings → Hotkeys**. It also works
+at the cursor, even if you've disabled all typed triggers.
 
 ### Add a new slash command
 
@@ -101,7 +114,7 @@ git push --tags
 
 - Idea & logic: [Better Slash Commands](https://github.com/SPiCaRiA/obsidian-better-slash-commands)
 - UI design & data structures: based on [Commander](https://github.com/phibr0/obsidian-commander)
-- Standalone menu suggest:
+- Original command menu:
   - idea: [FelipeRearden](https://github.com/FelipeRearden)
   - suggester: [Periodic Notes](https://github.com/liamcain/obsidian-periodic-notes) and [Admonitions](https://github.com/javalent/admonitions)
   - positioning: [Highlightr](https://github.com/chetachiezikeuzor/Highlightr-Plugin) and [Typing Assistant](https://github.com/Jambo2018/notion-assistant-plugin)

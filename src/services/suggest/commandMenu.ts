@@ -40,10 +40,20 @@ export class CommandMenu {
         return this.parents[this.parents.length - 1]?.group;
     }
 
-    public getSuggestions(commands: SlashCommand[], query: string): Suggestion[] {
+    public getSuggestions(
+        commands: SlashCommand[],
+        query: string,
+        canNavigate: boolean
+    ): Suggestion[] {
         this.reset();
-        const candidates = query ? getFlattenedCommands(commands) : commands;
-        if (query) this.searchGroups = candidates.filter(isCommandGroup);
+        let candidates = commands;
+        if (query) {
+            candidates = getFlattenedCommands(commands);
+            this.searchGroups = candidates.filter(isCommandGroup);
+        } else if (!canNavigate) {
+            // Keep actions reachable if the host cannot refresh a group in place.
+            candidates = getFlattenedCommands(commands).filter((item) => !isCommandGroup(item));
+        }
         const results = matchCommands(candidates, query);
         this.renderedItems = results.slice(0, this.owner.limit).map(({ item }) => item);
         return results;
