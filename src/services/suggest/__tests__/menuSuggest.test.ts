@@ -215,10 +215,17 @@ describe("Command menu", () => {
         expect(app.commands.executeCommandById).not.toHaveBeenCalled();
     });
 
+    it("explains an empty menu even before the user searches", () => {
+        const { modal } = setup([]);
+        expect(modal.getSuggestions("")).toEqual([]);
+        expect(modal.emptyStateText).toBe("menu.empty");
+    });
+
     it("rejects stale confirmation when a query has no results", () => {
         const { modal, app } = setup();
         const stale = modal.getSuggestions("open")[0];
         expect(modal.getSuggestions("no-such-command")).toEqual([]);
+        expect(modal.emptyStateText).toBe("suggest.no_matches");
         modal.selectSuggestion(stale, enter());
         expect(app.commands.executeCommandById).not.toHaveBeenCalled();
         modal.selectSuggestion(modal.getSuggestions("open")[0], enter());

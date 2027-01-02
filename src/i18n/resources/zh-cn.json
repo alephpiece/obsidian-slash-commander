@@ -91,6 +91,7 @@
         "settings.show_sources": "显示命令来源",
         "menu.open": "打开命令菜单",
         "menu.placeholder": "搜索命令…",
+        "menu.empty": "当前没有可用命令",
         "suggest.back": "从“{{name}}”返回上一级",
         "suggest.back_label": "返回",
         "suggest.no_matches": "没有匹配的命令",

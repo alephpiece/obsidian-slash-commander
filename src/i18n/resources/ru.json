@@ -91,6 +91,7 @@
         "settings.show_sources": "Показывать источники команд",
         "menu.open": "Открыть меню команд",
         "menu.placeholder": "Поиск команд…",
+        "menu.empty": "Здесь нет доступных команд",
         "suggest.back": "Выйти из группы «{{name}}»",
         "suggest.back_label": "Назад",
         "suggest.no_matches": "Ничего не найдено",

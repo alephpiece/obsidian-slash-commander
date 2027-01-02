@@ -91,6 +91,7 @@
         "settings.show_sources": "Show command sources",
         "menu.open": "Open command menu",
         "menu.placeholder": "Search commands…",
+        "menu.empty": "No commands available here",
         "suggest.back": "Back from “{{name}}”",
         "suggest.back_label": "Back",
         "suggest.no_matches": "No matches found",

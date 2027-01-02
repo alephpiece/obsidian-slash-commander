@@ -91,6 +91,7 @@
         "settings.show_sources": "コマンドの出典を表示",
         "menu.open": "コマンドメニューを開く",
         "menu.placeholder": "コマンドを検索…",
+        "menu.empty": "ここで使えるコマンドはありません",
         "suggest.back": "「{{name}}」から戻る",
         "suggest.back_label": "戻る",
         "suggest.no_matches": "一致するコマンドが見つかりません",

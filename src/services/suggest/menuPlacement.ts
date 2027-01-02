@@ -4,19 +4,11 @@ import { type Editor, Platform, setIcon, type SuggestModal } from "obsidian";
 type Anchor = Pick<DOMRect, "top" | "left" | "bottom">;
 type PositionedEditor = Editor & {
     cm?: { coordsAtPos?(offset: number): Anchor | null };
-    coordsAtPos?(offset: number): Anchor | null;
-    cursorCoords?(start: boolean, mode: "window"): Anchor | null;
 };
 
 function cursorRect(editor: PositionedEditor): Anchor | null {
     try {
-        const offset = editor.posToOffset(editor.getCursor("head"));
-        return (
-            editor.cm?.coordsAtPos?.(offset) ??
-            editor.coordsAtPos?.(offset) ??
-            editor.cursorCoords?.(false, "window") ??
-            null
-        );
+        return editor.cm?.coordsAtPos?.(editor.posToOffset(editor.getCursor("head"))) ?? null;
     } catch {
         // An editor without a measurable cursor can still use the native prompt.
         return null;

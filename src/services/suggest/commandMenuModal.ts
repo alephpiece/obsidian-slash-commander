@@ -49,7 +49,7 @@ export class CommandMenuModal extends SuggestModal<Suggestion> {
         this.modalEl.addClass("cmdr-command-menu");
         this.setPlaceholder(t("menu.placeholder"));
         this.inputEl.setAttribute("aria-label", t("menu.placeholder"));
-        this.emptyStateText = t("suggest.no_matches");
+        this.emptyStateText = commands.length ? t("suggest.no_matches") : t("menu.empty");
         this.scope.register([], "Tab", (event) => {
             if (this.compositionScope || isCompositionKey(event)) return;
             this.selectActiveSuggestion(event);
