@@ -42,12 +42,16 @@ describe("Searchable settings", () => {
 
     it("indexes command actions and disabled extra triggers before opening the tab", () => {
         const { tab, saveData } = createTab();
-        const rows = tab.getSettingDefinitions().filter((row) => row.searchable !== false);
+        const groups = tab.getSettingDefinitions();
+        const rows = groups
+            .flatMap((group) => group.items)
+            .filter((row) => row.searchable !== false);
         const matches = (term: string) =>
             rows
                 .filter((row) => row.name === term || row.aliases?.includes(term))
                 .map((row) => row.name);
 
+        expect(groups[1].items.map((row) => row.name)).toEqual([i18n.t("bindings.title")]);
         expect(matches(i18n.t("bindings.add"))).toEqual([i18n.t("bindings.title")]);
         expect(matches(i18n.t("triggers.extra.title"))).toEqual([i18n.t("triggers.more.title")]);
         expect(tab.containerEl.childElementCount).toBe(0);
@@ -58,6 +62,7 @@ describe("Searchable settings", () => {
         const { tab, saveData } = createTab();
         const row = tab
             .getSettingDefinitions()
+            .flatMap((group) => group.items)
             .find((row) => row.name === i18n.t("settings.ask_before_removing"))!;
         const first = fakeToggle();
         const second = fakeToggle();

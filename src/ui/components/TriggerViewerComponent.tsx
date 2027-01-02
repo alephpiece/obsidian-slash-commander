@@ -17,7 +17,7 @@ export default function TriggerViewer(): ReactElement {
     };
 
     return (
-        <div className="setting-item cmdr-trigger-setting">
+        <div className="cmdr-trigger-setting">
             <div className="setting-item-info">
                 <div className="setting-item-name">{t("triggers.extra.title")}</div>
                 <div className="setting-item-description">{t("triggers.extra.detail")}</div>

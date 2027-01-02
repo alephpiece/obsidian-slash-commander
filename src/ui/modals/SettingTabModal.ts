@@ -12,6 +12,7 @@ export default class SettingTabModal extends Modal {
     }
 
     public onOpen(): void {
+        this.setTitle(this.plugin.manifest.name);
         this.cleanup = renderSettings(this.contentEl, this.plugin);
     }
 

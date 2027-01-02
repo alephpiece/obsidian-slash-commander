@@ -1,7 +1,7 @@
 import { PluginSettingTab } from "obsidian";
 
 import type SlashCommanderPlugin from "@/main";
-import { getSettingsRows, renderSettings, type SettingsRow } from "@/ui/settingsRows";
+import { getSettingsGroups, renderSettings, type SettingsSection } from "@/ui/settingsRows";
 
 export default class CommanderSettingTab extends PluginSettingTab {
     private cleanup?: () => void;
@@ -10,8 +10,8 @@ export default class CommanderSettingTab extends PluginSettingTab {
         super(plugin.app, plugin);
     }
 
-    public getSettingDefinitions(): SettingsRow[] {
-        return getSettingsRows(this.plugin);
+    public getSettingDefinitions(): SettingsSection[] {
+        return getSettingsGroups(this.plugin);
     }
 
     // Obsidian versions before 1.13 call display() instead of reading definitions.

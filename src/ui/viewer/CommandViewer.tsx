@@ -32,11 +32,11 @@ import ConfirmCommandModal from "@/ui/modals/ConfirmCommandModal";
 import { reportSaveError } from "@/ui/reportSaveError";
 import { useEditingScope } from "@/ui/useEditingScope";
 import {
+    AddCommandButton,
     buildTree,
     commandsToTreeItems,
     CommandViewerItem,
     CommandViewerProps,
-    CommandViewerToolsBottom,
     flattenTree,
     getChildCount,
     getProjection,
@@ -281,7 +281,7 @@ export function CommandViewer({
                     <span>{t("bindings.no_command.add_now")}</span>
                 </div>
             )}
-            <CommandViewerToolsBottom />
+            <AddCommandButton />
         </div>
     );
 }
