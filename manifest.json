@@ -3,7 +3,7 @@
     "name": "Slash Commander",
     "version": "0.5.1",
     "minAppVersion": "1.8.0",
-    "description": "Customize the slash command list, assign each command an icon.",
+    "description": "Customize your slash command menu with groups, multiple triggers, and fuzzy search. Assign a hotkey to open the menu without losing your selection.",
     "author": "alephpiece",
     "authorUrl": "https://github.com/alephpiece",
     "isDesktopOnly": false
