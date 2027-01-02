@@ -77,6 +77,12 @@ function installDomHelpers(): void {
         return element;
     };
 
+    proto.createSpan ??= function createSpan(options?: DomOptions) {
+        const element = createElementWithOptions("span", options);
+        this.appendChild(element);
+        return element;
+    };
+
     proto.createEl ??= function createEl<K extends keyof HTMLElementTagNameMap>(
         tagName: K,
         options?: DomOptions
@@ -376,7 +382,7 @@ export function renderMatches(
     let cursor = 0;
     for (const [start, end] of matches ?? []) {
         el.append(text.slice(cursor, start));
-        el.createEl("span", { cls: "suggestion-highlight", text: text.slice(start, end) });
+        el.createSpan({ cls: "suggestion-highlight", text: text.slice(start, end) });
         cursor = end;
     }
     el.append(text.slice(cursor));

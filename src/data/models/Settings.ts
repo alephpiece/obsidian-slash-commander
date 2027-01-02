@@ -1,7 +1,6 @@
-/* eslint-disable @typescript-eslint/no-unsafe-function-type */
-import { Editor } from "obsidian";
+import type { Editor } from "obsidian";
 
-import { SlashCommand } from "@/data/models/SlashCommand";
+import type { SlashCommand } from "@/data/models/SlashCommand";
 
 export interface CommanderSettings {
     version: number;
@@ -23,11 +22,9 @@ export interface MenuSuggestion {
 }
 
 export type EnhancedEditor = Editor & {
-    cursorCoords: Function;
-    coordsAtPos: Function;
-    cm: CodeMirror.Editor & { coordsAtPos: Function };
-    hasFocus: Function;
-    getSelection: Function;
+    cursorCoords?(start: boolean, mode: "window"): Coords;
+    coordsAtPos?(offset: number): Coords;
+    cm?: { coordsAtPos?(offset: number): Coords | null };
 };
 
 export interface Coords {
